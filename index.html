@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Kohdekatselin</title>
 <link rel="icon" href="kuvake.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&display=swap">
 <style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 :root{color-scheme:dark;--g:#15171a;--gl:rgba(19,21,24,.78);--v:#f7f5f1;--h:#b9b7b2;--r:rgba(255,255,255,.13);--o:#fe5e02;
 --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:max(20px,env(safe-area-inset-left,0px));--rr:max(20px,env(safe-area-inset-right,0px))}
 [hidden]{display:none!important}
@@ -120,6 +120,7 @@ header{z-index:6}
  <div class="merkki"><img src="logo.png" alt="Construction Visuals" width="49" height="52"><div>Construction Visuals<small id="kohde"></small></div></div>
  <div class="oik">
   <select class="nappi" id="projekti" aria-label="Prototyypin testiprojekti"></select>
+  <form method="post" id="ulos" hidden><input type="hidden" name="ulos" value="1"><button class="nappi">Kirjaudu ulos</button></form>
   <button class="nappi" id="koko" aria-label="Koko näyttö"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
  </div>
 </header>
@@ -142,7 +143,7 @@ header{z-index:6}
 <script>
 {
 // Aineiston osoite. Sama koodi toimii julkisesta kansiosta ja suojatusta palvelusta.
-const JUURI=window.KATSELIN_JUURI||'aineisto/';
+const SUOJA=window.KATSELIN,JUURI=SUOJA?.juuri||'aineisto/';
 const TESTIT=[['testikoulu','Testikoulu'],['kuvademo','Kuvademo']];
 const $=i=>document.getElementById(i),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const R=Math.PI/180,q=new URLSearchParams(location.search),OK=/^[a-z0-9-]{3,40}$/;
@@ -162,7 +163,7 @@ async function avaa(id,kerta,piste){
  if(!OK.test(id))return tila('Kohdetta ei löytynyt','Projektin tunnus puuttuu tai on virheellinen.');
  let r;try{r=await fetch(JUURI+id+'/projekti.json',{credentials:'same-origin',cache:'no-cache'})}catch{return tila('Yhteys ei toimi','Tarkista verkkoyhteys ja lataa sivu uudelleen.')}
  if(n!==pyynto)return;
- if(r.status===401)return tila('Kirjaudu sisään','Tämä kohde näkyy vain kirjautuneille.');
+ if(r.status===401)return tila('Kirjaudu uudelleen','Kirjautumisesi on vanhentunut. Lataa sivu uudelleen.');
  if(r.status===403)return tila('Ei käyttöoikeutta','Tunnuksellasi ei ole oikeutta tähän kohteeseen.');
  if(!r.ok)return tila('Kohdetta ei löytynyt','Tarkista projektin tunnus.');
  try{D=await r.json()}catch{return tila('Kohdetta ei voitu avata','Projektin tiedot ovat virheelliset.')}
@@ -199,10 +200,11 @@ async function nayta(p,k,eka){
  vaihda(p,k,w,eka?0:550);piirra();
  jatka(p,k,o,w)}
 async function jatka(p,k,o,w){
- const nayt=nyt,W=koko(o,true);
+ // Ensin näkyy kevyt kuva. Tarkempi haetaan vasta sen jälkeen, joten hidaskin yhteys pääsee heti alkuun.
+ const omat=nayta.n,voimassa=()=>nayta.n===omat&&nyt?.p===p&&nyt?.k===k,raja=innerWidth*devicePixelRatio>1000?maxT:4096;
+ const lisaa=navigator.connection?.saveData?[]:Object.keys(o).map(Number).sort((a,b)=>a-b).filter(x=>x>w&&x<=maxT&&x<=raja);
+ for(const W of lisaa){await new Promise(r=>setTimeout(r,650));if(!voimassa())return;try{await lataa(url(o[W]))}catch{break}if(!voimassa())return;vaihda(p,k,W,300)}
  for(const d of[-1,1]){const x=D.kerrat[D.kerrat.indexOf(k)+d],y=x&&kuvat(x)[p.id];if(y)new Image().src=url(y.koot[koko(y.koot)])}
- if(W>w&&innerWidth*devicePixelRatio>1000&&!navigator.connection?.saveData){try{await lataa(url(o[W]))}catch{return}
-  if(nyt===nayt)setTimeout(()=>{if(nyt===nayt)vaihda(p,k,W,300)},650)}
 }
 function vaihda(p,k,w,ms){
  const v=nyt,par=v&&v.proj===P?{w:v.view.yaw()+v.s*R,pitch:v.view.pitch(),fov:v.view.fov()}:{w:(p.alku??0)*R,pitch:.02,fov:75*R};
@@ -254,8 +256,8 @@ $('koko').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():doc
 addEventListener('resize',keila);
 const S=$('projekti');for(const[i,n]of TESTIT){const o=E('option','',n);o.value=i;S.append(o)}
 S.onchange=()=>avaa(S.value);
-const alku=q.get('projekti')||(OK.test(location.hash.slice(1))?location.hash.slice(1):'')||TESTIT[0][0];
-S.hidden=q.has('projekti');if(TESTIT.some(t=>t[0]===alku))S.value=alku;
+const alku=SUOJA?.projekti||q.get('projekti')||(OK.test(location.hash.slice(1))?location.hash.slice(1):'')||TESTIT[0][0];
+S.hidden=!!SUOJA||q.has('projekti');if(SUOJA){$('ulos').hidden=false;$('ulos').action=location.pathname}if(TESTIT.some(t=>t[0]===alku))S.value=alku;
 if(!window.Marzipano)tila('Katselin ei käynnistynyt','Lataa sivu uudelleen.');
 else try{viewer=new Marzipano.Viewer($('pano'),{controls:{mouseViewMode:'drag',scrollZoom:true}});
  const g=document.createElement('canvas').getContext('webgl');maxT=g?g.getParameter(g.MAX_TEXTURE_SIZE):4096;avaa(alku,q.get('kerta'),q.get('piste'))

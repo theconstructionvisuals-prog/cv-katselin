@@ -5,7 +5,7 @@ from PIL import Image
 Image.MAX_IMAGE_PIXELS=None
 lahde,ulos=Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve()
 if ulos==lahde or lahde in ulos.parents: sys.exit('Julkaisukansio ei saa olla lahdekansion sisalla')
-koot=[int(k) for k in sys.argv[3].split(',')] if len(sys.argv)>3 else [4096,8000]
+koot=[int(k) for k in sys.argv[3].split(',')] if len(sys.argv)>3 else [2048,4096,8000]
 pk=lahde/'00_PROJEKTI'; perus=json.loads((pk/'projekti.json').read_text()); pist=json.loads((pk/'pisteet.json').read_text())
 tid=perus['tunnus']; assert re.fullmatch(r'[a-z0-9-]{3,40}',tid),'virheellinen tunnus'
 kohde=ulos/tid; kohde.mkdir(parents=True,exist_ok=True); huom=[]

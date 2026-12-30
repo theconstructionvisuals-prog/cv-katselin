@@ -27,3 +27,11 @@ Construction Visualsin yhteinen kohdekatselin. Yksi koodi kaikille projekteille.
 
 - `kehitys` – kehitystyö
 - `main` – muutokset vain omistajan hyväksynnällä
+
+## Suojattu projektisivu
+
+`palvelin/` on PHP-ohjelma, joka tarkistaa projektin salasanan ja välittää tiedostot Hetzner Storage Boxista. Se käyttää samaa `index.html`-katselinta kuin julkinen demo.
+
+- Paketti: `tyokalu/kokoa_palvelin.sh paketti.zip`
+- Asetukset täytetään vasta palvelimella tiedostoon `asetukset.php`. Täytettyä tiedostoa ei koskaan viedä tähän repoon.
+- Fontti Archivo: SIL Open Font License, `archivo-LICENSE.txt`
