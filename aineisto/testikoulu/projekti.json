@@ -1,0 +1,268 @@
+{
+ "versio": 1,
+ "projekti": {
+  "tunnus": "testikoulu",
+  "nimi": "Testikoulu",
+  "paikka": "Mallinnettu testikohde",
+  "nakyvyys": "demo"
+ },
+ "kerrokset": [
+  {
+   "id": "k1",
+   "nimi": "1. kerros",
+   "pohjakuva": "pohjat/k1.svg",
+   "suhde": 1.6329,
+   "leveysM": 25.8
+  },
+  {
+   "id": "k2",
+   "nimi": "2. kerros",
+   "pohjakuva": "pohjat/k2.svg",
+   "suhde": 1.6329,
+   "leveysM": 25.8
+  }
+ ],
+ "pisteet": [
+  {
+   "id": "k1-p01",
+   "nimi": "Aula",
+   "kerros": "k1",
+   "x": 26.7,
+   "y": 69.0,
+   "suunta": 0,
+   "naapurit": [
+    "k1-p02"
+   ],
+   "alku": 62
+  },
+  {
+   "id": "k1-p02",
+   "nimi": "Käytävä",
+   "kerros": "k1",
+   "x": 57.8,
+   "y": 35.8,
+   "suunta": 0,
+   "naapurit": [
+    "k1-p01",
+    "k1-p03"
+   ]
+  },
+  {
+   "id": "k1-p03",
+   "nimi": "Luokka 101",
+   "kerros": "k1",
+   "x": 61.6,
+   "y": 69.0,
+   "suunta": 0,
+   "naapurit": [
+    "k1-p02"
+   ]
+  },
+  {
+   "id": "k2-p01",
+   "nimi": "Luokka 201",
+   "kerros": "k2",
+   "x": 19.0,
+   "y": 69.0,
+   "suunta": 0,
+   "naapurit": [
+    "k2-p02"
+   ]
+  },
+  {
+   "id": "k2-p02",
+   "nimi": "Käytävä",
+   "kerros": "k2",
+   "x": 42.2,
+   "y": 35.8,
+   "suunta": 0,
+   "naapurit": [
+    "k2-p01",
+    "k2-p03"
+   ]
+  },
+  {
+   "id": "k2-p03",
+   "nimi": "Kirjasto",
+   "kerros": "k2",
+   "x": 81.0,
+   "y": 69.0,
+   "suunta": 0,
+   "naapurit": [
+    "k2-p02"
+   ]
+  }
+ ],
+ "kerrat": [
+  {
+   "id": "2027-02-05",
+   "vaihe": "Runko",
+   "osiot": [
+    {
+     "tyyppi": "360",
+     "kuvat": {
+      "k1-p01": {
+       "koot": {
+        "3200": "2027-02-05/360/k1-p01_3200.jpg"
+       },
+       "pieni": "2027-02-05/360/k1-p01_pieni.jpg"
+      },
+      "k1-p02": {
+       "koot": {
+        "3200": "2027-02-05/360/k1-p02_3200.jpg"
+       },
+       "pieni": "2027-02-05/360/k1-p02_pieni.jpg"
+      },
+      "k1-p03": {
+       "koot": {
+        "3200": "2027-02-05/360/k1-p03_3200.jpg"
+       },
+       "pieni": "2027-02-05/360/k1-p03_pieni.jpg"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "2027-03-05",
+   "vaihe": "Väliseinät",
+   "osiot": [
+    {
+     "tyyppi": "360",
+     "kuvat": {
+      "k1-p01": {
+       "koot": {
+        "3200": "2027-03-05/360/k1-p01_3200.jpg"
+       },
+       "pieni": "2027-03-05/360/k1-p01_pieni.jpg"
+      },
+      "k1-p02": {
+       "koot": {
+        "3200": "2027-03-05/360/k1-p02_3200.jpg"
+       },
+       "pieni": "2027-03-05/360/k1-p02_pieni.jpg"
+      },
+      "k1-p03": {
+       "koot": {
+        "3200": "2027-03-05/360/k1-p03_3200.jpg"
+       },
+       "pieni": "2027-03-05/360/k1-p03_pieni.jpg"
+      },
+      "k2-p01": {
+       "koot": {
+        "3200": "2027-03-05/360/k2-p01_3200.jpg"
+       },
+       "pieni": "2027-03-05/360/k2-p01_pieni.jpg"
+      },
+      "k2-p02": {
+       "koot": {
+        "3200": "2027-03-05/360/k2-p02_3200.jpg"
+       },
+       "pieni": "2027-03-05/360/k2-p02_pieni.jpg"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "2027-04-09",
+   "vaihe": "Talotekniikka",
+   "osiot": [
+    {
+     "tyyppi": "360",
+     "kuvat": {
+      "k1-p01": {
+       "koot": {
+        "3200": "2027-04-09/360/k1-p01_3200.jpg"
+       },
+       "pieni": "2027-04-09/360/k1-p01_pieni.jpg",
+       "suunta": 80
+      },
+      "k1-p02": {
+       "koot": {
+        "3200": "2027-04-09/360/k1-p02_3200.jpg"
+       },
+       "pieni": "2027-04-09/360/k1-p02_pieni.jpg",
+       "suunta": 80
+      },
+      "k1-p03": {
+       "koot": {
+        "3200": "2027-04-09/360/k1-p03_3200.jpg"
+       },
+       "pieni": "2027-04-09/360/k1-p03_pieni.jpg",
+       "suunta": 80
+      },
+      "k2-p01": {
+       "koot": {
+        "3200": "2027-04-09/360/k2-p01_3200.jpg"
+       },
+       "pieni": "2027-04-09/360/k2-p01_pieni.jpg",
+       "suunta": 80
+      },
+      "k2-p02": {
+       "koot": {
+        "3200": "2027-04-09/360/k2-p02_3200.jpg"
+       },
+       "pieni": "2027-04-09/360/k2-p02_pieni.jpg",
+       "suunta": 80
+      },
+      "k2-p03": {
+       "koot": {
+        "3200": "2027-04-09/360/k2-p03_3200.jpg"
+       },
+       "pieni": "2027-04-09/360/k2-p03_pieni.jpg",
+       "suunta": 80
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "2027-05-14",
+   "vaihe": "Viimeistely",
+   "osiot": [
+    {
+     "tyyppi": "360",
+     "kuvat": {
+      "k1-p01": {
+       "koot": {
+        "3200": "2027-05-14/360/k1-p01_3200.jpg"
+       },
+       "pieni": "2027-05-14/360/k1-p01_pieni.jpg"
+      },
+      "k1-p02": {
+       "koot": {
+        "3200": "2027-05-14/360/k1-p02_3200.jpg"
+       },
+       "pieni": "2027-05-14/360/k1-p02_pieni.jpg"
+      },
+      "k1-p03": {
+       "koot": {
+        "3200": "2027-05-14/360/k1-p03_3200.jpg"
+       },
+       "pieni": "2027-05-14/360/k1-p03_pieni.jpg"
+      },
+      "k2-p01": {
+       "koot": {
+        "3200": "2027-05-14/360/k2-p01_3200.jpg"
+       },
+       "pieni": "2027-05-14/360/k2-p01_pieni.jpg"
+      },
+      "k2-p02": {
+       "koot": {
+        "3200": "2027-05-14/360/k2-p02_3200.jpg"
+       },
+       "pieni": "2027-05-14/360/k2-p02_pieni.jpg"
+      },
+      "k2-p03": {
+       "koot": {
+        "3200": "2027-05-14/360/k2-p03_3200.jpg"
+       },
+       "pieni": "2027-05-14/360/k2-p03_pieni.jpg"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

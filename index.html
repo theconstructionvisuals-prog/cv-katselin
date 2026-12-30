@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Kohdekatselin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&display=swap">
+<style>
+:root{color-scheme:dark;--g:#15171a;--gl:rgba(19,21,24,.78);--v:#f7f5f1;--h:#b9b7b2;--r:rgba(255,255,255,.13);--o:#ff6b3a;
+--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:max(20px,env(safe-area-inset-left,0px));--rr:max(20px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--g);overflow:hidden}
+:root{padding:0!important}
+body{color:var(--v);font:15px/1.4 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+#pano{position:fixed;inset:0;background:var(--g);touch-action:none}
+.varjo{position:fixed;left:0;right:0;pointer-events:none}
+.va{top:0;height:170px;background:linear-gradient(rgba(12,13,15,.68),transparent)}
+.vb{bottom:0;height:300px;background:linear-gradient(transparent,rgba(12,13,15,.86))}
+header{position:fixed;top:0;left:0;right:0;display:flex;align-items:flex-start;gap:16px;padding:calc(20px + var(--t)) var(--rr) 0 var(--l);pointer-events:none}
+header>*{pointer-events:auto}
+.merkki{display:flex;align-items:center;gap:11px;font-weight:600;font-stretch:112%;font-size:15px;line-height:1.15}
+.merkki svg{width:34px;height:34px;flex:none}
+.merkki small{display:block;font-weight:400;font-stretch:100%;font-size:13px;color:#dedbd5;margin-top:2px}
+.oik{flex:none;margin-left:auto;display:flex;gap:8px}
+.nappi{height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--gl);border:1px solid var(--r);border-radius:10px;padding:0 12px}
+.nappi:hover{background:rgba(44,47,51,.92)}
+.nappi svg,.pien svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+select.nappi{appearance:none;font-size:16px;padding:0 34px 0 14px;background:var(--gl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='1.6'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center}
+option{background:#1c1f22}
+#alue{position:fixed;left:0;right:0;bottom:0;padding:0 var(--rr) calc(18px + var(--b)) var(--l);pointer-events:none}
+#alue>*{pointer-events:auto}
+.otsikko{display:flex;align-items:flex-end;gap:16px;margin-bottom:14px;pointer-events:none}
+.otsikko>*{pointer-events:auto}
+h1{font-size:clamp(28px,4vw,46px);line-height:1.02;font-weight:600;font-stretch:112%;margin:0;letter-spacing:-.015em;text-wrap:balance}
+.ala{margin:6px 0 0;font-size:16px;color:#e6e3dd}
+#avaaPohja{display:none;margin-left:auto}
+.jana{display:grid;justify-content:start;grid-template-columns:44px 44px minmax(0,max-content) 44px;gap:10px;align-items:start}
+.pien{width:44px;height:78px;display:grid;place-items:center;border-radius:10px;background:var(--gl);border:1px solid var(--r)}
+.pien:hover:not(:disabled){background:rgba(44,47,51,.92)}
+.soi,[aria-pressed=true] .seis{display:inline}.seis,[aria-pressed=true] .soi{display:none}
+.pien:disabled{opacity:.35;cursor:default}
+#kerrat{list-style:none;display:flex;gap:10px;margin:0;padding:3px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+#kerrat::-webkit-scrollbar{display:none}
+#kerrat li{flex:0 0 160px;scroll-snap-align:center}
+#kerrat button{display:block;width:100%;text-align:left;position:relative}
+.ruutu{display:block;height:72px;border-radius:9px;background:#24272b center/cover;opacity:.72;transition:opacity .2s,box-shadow .2s}
+#kerrat button:hover .ruutu{opacity:1}
+#kerrat [aria-current] .ruutu{opacity:1;box-shadow:0 0 0 2px var(--g),0 0 0 5px var(--o)}
+#kerrat .ei .ruutu{background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 1px,rgba(20,22,25,.72) 1px 9px);border:1px dashed rgba(255,255,255,.32);display:grid;place-items:center;font-size:13px;color:#d2cfc9;opacity:1}
+.akseli{display:block;height:15px;position:relative}
+.akseli::before{content:"";position:absolute;left:0;right:-10px;top:8px;height:1px;background:rgba(255,255,255,.34)}
+li:last-child .akseli::before{right:0}
+.akseli::after{content:"";position:absolute;left:0;top:4px;width:9px;height:9px;border-radius:50%;background:var(--v)}
+.ei .akseli::after{background:var(--g);box-shadow:inset 0 0 0 1.5px #bdbab4}
+[aria-current] .akseli::after{background:var(--o)}
+.pvm{display:block;font-weight:600;font-size:15px;white-space:nowrap;margin-top:3px}
+.vaihe{display:block;font-size:13px;color:#d2cfc9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pohja{position:fixed;right:var(--rr);top:calc(82px + var(--t));width:min(372px,38vw);background:var(--gl);backdrop-filter:blur(18px);border:1px solid var(--r);border-radius:14px;padding:12px;transition:width .3s}
+#pohja.iso{width:min(1040px,calc(100vw - 40px),calc((100vh - 370px)*1.6))}
+.py{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+#kerrokset{display:flex;flex:1;overflow-x:auto;scrollbar-width:none;background:rgba(255,255,255,.08);border-radius:9px;padding:3px}
+#kerrokset button{flex:1 0 auto;height:38px;padding:0 11px;border-radius:7px;font-size:14px;color:#dcd9d3;white-space:nowrap}
+#kerrokset [aria-pressed=true]{background:var(--v);color:#17191c;font-weight:600}
+.py .nappi{height:44px;background:none;padding:0}
+#kuva{position:relative;background:#fff;border-radius:8px;overflow:hidden}
+#kuva img{display:block;width:100%;height:100%;object-fit:fill}
+#keila{position:absolute;width:0;height:0;pointer-events:none}
+#keila svg{position:absolute;left:-62px;top:-62px;width:124px;height:124px;overflow:visible}
+.piste{position:absolute;width:44px;height:44px;margin:-22px;display:grid;place-items:center}
+.piste i{width:17px;height:17px;border-radius:50%;background:#1b1e21;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);transition:transform .15s}
+.piste:hover i{transform:scale(1.25)}
+.piste.ei i{background:#fff;border-color:#74777b}
+.piste[aria-current] i{background:var(--o);width:22px;height:22px}
+.piste[aria-current]{z-index:2}
+.piste span{position:absolute;top:calc(50% + 14px);white-space:nowrap;background:#1b1e21;color:#fff;font-size:13px;line-height:1;padding:5px 7px;border-radius:5px;opacity:0;pointer-events:none;z-index:3}
+.piste.v span{left:14px}.piste.o span{right:14px}
+.piste:hover span,.piste:focus-visible span{opacity:1}
+.piste:hover{z-index:4}
+#lista{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;max-height:148px;overflow:auto}
+#lista button{min-height:36px;padding:0 11px;border-radius:8px;background:rgba(255,255,255,.08);font-size:14px}
+#lista button:hover{background:rgba(255,255,255,.17)}
+#lista [aria-current]{background:var(--o);color:#1a0d07;font-weight:600}
+#lista .ei{color:#a9a7a2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);background:none}
+.huom{font-size:14px;color:#d2cfc9;margin:2px 2px 0}
+.siirry{position:absolute;transform:translate(-50%,-22px);display:flex;flex-direction:column;align-items:center;gap:7px;min-width:64px;padding:6px}
+.siirry i{width:50px;height:24px;border-radius:50%;border:3px solid #fff;background:rgba(255,107,58,.55);box-shadow:0 2px 12px rgba(0,0,0,.45);transition:transform .2s,background .2s}
+.siirry:hover i{transform:scale(1.18);background:var(--o)}
+.siirry b{font-weight:600;font-size:14px;line-height:1;background:rgba(19,21,24,.82);padding:6px 9px;border-radius:7px;white-space:nowrap}
+#lataus{position:fixed;top:0;left:0;height:3px;width:0;background:var(--o);opacity:0;transition:width .5s,opacity .3s;z-index:9}
+#viesti{position:fixed;left:50%;top:calc(88px + var(--t));transform:translateX(-50%);background:var(--v);color:#17191c;padding:11px 16px;border-radius:10px;font-weight:500;max-width:calc(100vw - 40px);box-shadow:0 6px 30px rgba(0,0,0,.35);z-index:8}
+#tila{position:fixed;inset:0;background:var(--g);display:grid;place-content:center;text-align:center;padding:24px;z-index:5}
+#tila h2{font-size:32px;font-stretch:112%;line-height:1.1;margin:0 0 8px;font-weight:600}#tila p{margin:0;color:var(--h);font-size:16px;max-width:44ch}
+header{z-index:6}
+@media(max-width:760px){
+ .varjo.vb{height:260px}
+ #avaaPohja{display:inline-flex}
+ #pohja{display:none;left:var(--l);right:var(--rr);width:auto!important;top:calc(76px + var(--t));z-index:4}
+ #pohja.auki{display:block}
+ #iso{display:none!important}
+ #kerrat li{flex:0 0 112px}.ruutu{height:62px}.pien{display:none}#toisto{display:grid;height:62px}.jana{grid-template-columns:44px minmax(0,1fr);margin-right:calc(-1*var(--rr))}
+ #kerrat{padding-right:var(--rr)}
+ h1{font-size:28px}
+ #koko{display:none}select.nappi{max-width:150px}.merkki>div,.merkki small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-height:640px) and (min-width:761px){#lista{display:none}#pohja{width:min(300px,34vw)}.ruutu{height:52px}.pien{height:58px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="pano"></div>
+<div class="varjo va"></div><div class="varjo vb"></div>
+<div id="lataus"></div>
+<header>
+ <div class="merkki"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.6" fill="none" stroke="#ff6b3a" stroke-width="2.4"/><text x="17" y="22.2" text-anchor="middle" font-family="Archivo,Arial,sans-serif" font-size="14" font-weight="700" fill="#ff6b3a">CV</text></svg><div>Construction Visuals<small id="kohde"></small></div></div>
+ <div class="oik">
+  <select class="nappi" id="projekti" aria-label="Prototyypin testiprojekti"></select>
+  <button class="nappi" id="koko" aria-label="Koko näyttö"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
+ </div>
+</header>
+<section id="pohja" aria-label="Pohjakuva" hidden>
+ <div class="py"><div id="kerrokset" role="group" aria-label="Kerros"></div>
+ <button class="nappi" id="iso" aria-label="Suurenna pohjakuva"><svg viewBox="0 0 20 20"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/></svg></button></div>
+ <div id="kuva"></div><p class="huom" id="eiPohjaa" hidden>Tällä alueella ei ole pohjakuvaa.</p>
+ <ul id="lista" aria-label="Kamerapisteet"></ul>
+</section>
+<section id="alue" hidden>
+ <div class="otsikko"><div><h1 id="nimi"></h1><p class="ala" id="ala"></p></div>
+ <button class="nappi" id="avaaPohja" aria-expanded="false"><svg viewBox="0 0 20 20"><path d="M3 3h14v14H3zM3 9h7M10 3v3M10 9v8M13 12h4"/></svg>Pohjakuva</button></div>
+ <div class="jana"><button class="pien" id="toisto" aria-label="Toista aikajana" aria-pressed="false"><svg viewBox="0 0 20 20"><path class="soi" d="M7 4.5v11l9-5.5z" fill="currentColor"/><path class="seis" d="M7 4.5v11M13 4.5v11"/></svg></button><button class="pien" id="ed" aria-label="Edellinen kuvauskerta"><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg></button>
+ <ol id="kerrat" aria-label="Kuvausajankohdat"></ol>
+ <button class="pien" id="seur" aria-label="Seuraava kuvauskerta"><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6"/></svg></button></div>
+</section>
+<div id="viesti" role="status" hidden></div>
+<div id="tila"><h2>Avataan kohdetta</h2><p>Hetki vain.</p></div>
+<script src="marzipano.js"></script>
+<script>
+{
+// Aineiston osoite. Sama koodi toimii julkisesta kansiosta ja suojatusta palvelusta.
+const JUURI=window.KATSELIN_JUURI||'aineisto/';
+const TESTIT=[['testikoulu','Testikoulu'],['kuvademo-naantali','Kuvademo']];
+const $=i=>document.getElementById(i),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const R=Math.PI/180,q=new URLSearchParams(location.search),OK=/^[a-z0-9-]{3,40}$/;
+const AIKAJANA=q.get('nakyma')==='aikajana'; // vain yksi piste ja ajankohdat, ei pohjakuvaa
+let D,P,F,toisto=0,nyt=null,viewer,pyynto=0,ajastin,maxT=4096;
+const pvm=s=>{const[a,b,c]=s.split('-').map(Number);return `${c}.${b}.${a}`};
+const kuvat=k=>(k.osiot.find(o=>o.tyyppi==='360')||{kuvat:{}}).kuvat;
+const url=p=>JUURI+P+'/'+p.split('/').map(encodeURIComponent).join('/');
+const suunta=(k,p)=>{const s=kuvat(k)[p.id]?.suunta??p.suunta;return s==null?null:s};
+function viesti(t){const v=$('viesti');v.textContent=t;v.hidden=false;clearTimeout(ajastin);ajastin=setTimeout(()=>v.hidden=true,3600)}
+function tila(o,t){const e=$('tila');e.hidden=!o;if(o){e.querySelector('h2').textContent=o;e.querySelector('p').textContent=t;$('alue').hidden=$('pohja').hidden=true}}
+async function avaa(id,kerta,piste){
+ seis(); const n=++pyynto;tila('Avataan kohdetta','Hetki vain.');
+ if(!OK.test(id))return tila('Kohdetta ei löytynyt','Projektin tunnus puuttuu tai on virheellinen.');
+ let r;try{r=await fetch(JUURI+id+'/projekti.json',{credentials:'same-origin',cache:'no-cache'})}catch{return tila('Yhteys ei toimi','Tarkista verkkoyhteys ja lataa sivu uudelleen.')}
+ if(n!==pyynto)return;
+ if(r.status===401)return tila('Kirjaudu sisään','Tämä kohde näkyy vain kirjautuneille.');
+ if(r.status===403)return tila('Ei käyttöoikeutta','Tunnuksellasi ei ole oikeutta tähän kohteeseen.');
+ if(!r.ok)return tila('Kohdetta ei löytynyt','Tarkista projektin tunnus.');
+ try{D=await r.json()}catch{return tila('Kohdetta ei voitu avata','Projektin tiedot ovat virheelliset.')}
+ if(n!==pyynto)return;
+ P=id;nyt=null;D.kerrat.sort((a,b)=>a.id<b.id?-1:1);
+ $('kohde').textContent=[D.projekti.nimi,D.projekti.paikka].filter(Boolean).join(', ');
+ if(AIKAJANA){const y=D.pisteet.find(x=>!D.kerrokset.find(f=>f.id===x.kerros).pohjakuva)||D.pisteet[0];D.pisteet=[y];D.kerrat=D.kerrat.filter(k=>kuvat(k)[y.id])}
+ const on=D.kerrat.filter(k=>Object.keys(kuvat(k)).length);
+ if(!on.length)return tila('Aineisto tulossa','Ensimmäiset kuvat julkaistaan kuvauksen jälkeen.');
+ let k=D.kerrat.find(x=>x.id===kerta);if(kerta&&!k)viesti('Pyydettyä kuvauskertaa ei löytynyt. Näytetään uusin.');
+ if(!k||!Object.keys(kuvat(k)).length)k=on[on.length-1];
+ const p=D.pisteet.find(x=>x.id===piste&&kuvat(k)[x.id])||D.pisteet.find(x=>kuvat(k)[x.id]);
+ $('alue').hidden=false;$('pohja').hidden=$('avaaPohja').hidden=AIKAJANA;F=p.kerros;await nayta(p,k,true);if(n===pyynto||nyt)tila()
+}
+const lataa=u=>new Promise((o,x)=>{const i=new Image;i.crossOrigin='anonymous';i.onload=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(o);i.onerror=x;i.src=u});
+function koko(o,iso){const s=Object.keys(o).map(Number).sort((a,b)=>a-b),m=s.filter(x=>x<=maxT);return iso?(m[m.length-1]||s[0]):(m[0]||s[0])}
+function nakyma(p,k,w,par){
+ const s=suunta(k,p)??0,view=new Marzipano.RectilinearView({yaw:par.w-s*R,pitch:par.pitch,fov:par.fov},Marzipano.RectilinearView.limit.traditional(8192,95*R,115*R));
+ const sc=viewer.createScene({source:Marzipano.ImageUrlSource.fromString(url(kuvat(k)[p.id].koot[w])),geometry:new Marzipano.EquirectGeometry([{width:w}]),view});
+ const fl=D.kerrokset.find(x=>x.id===p.kerros);
+ if(suunta(k,p)!=null&&fl.leveysM)for(const nid of p.naapurit||[]){
+  const t=D.pisteet.find(x=>x.id===nid);if(!t||!kuvat(k)[nid])continue;
+  const dx=(t.x-p.x)/100*fl.leveysM,dy=-(t.y-p.y)/100*fl.leveysM/fl.suhde,b=E('button','siirry'),h=E('div');h.append(b);b.append(E('i'),E('b','',t.nimi));
+  b.setAttribute('aria-label','Siirry: '+t.nimi);b.onclick=()=>nayta(t,k);
+  sc.hotspotContainer().createHotspot(h,{yaw:Math.atan2(dx,dy)-s*R,pitch:Math.min(.42,Math.atan(1.6/Math.hypot(dx,dy))*.8)})}
+ view.addEventListener('change',keila);return{sc,view,s}
+}
+async function nayta(p,k,eka){
+ const n=nayta.n=(nayta.n||0)+1,proj=P,o=kuvat(k)[p.id].koot,w=koko(o),L=$('lataus');
+ L.style.opacity=1;L.style.width='62%';
+ try{await lataa(url(o[w]))}catch{L.style.opacity=0;if(n===nayta.n){viesti('Kuvan lataus ei onnistunut. Yritä uudelleen.');if(eka)tila('Kuvaa ei voitu avata','Lataa sivu uudelleen.')}return}
+ if(n!==nayta.n||proj!==P)return;
+ L.style.width='100%';setTimeout(()=>{if(n===nayta.n){L.style.opacity=0;setTimeout(()=>L.style.width=0,300)}},350);
+ vaihda(p,k,w,eka?0:550);piirra();
+ jatka(p,k,o,w)}
+async function jatka(p,k,o,w){
+ const nayt=nyt,W=koko(o,true);
+ for(const d of[-1,1]){const x=D.kerrat[D.kerrat.indexOf(k)+d],y=x&&kuvat(x)[p.id];if(y)new Image().src=url(y.koot[koko(y.koot)])}
+ if(W>w&&innerWidth*devicePixelRatio>1000&&!navigator.connection?.saveData){try{await lataa(url(o[W]))}catch{return}
+  if(nyt===nayt)setTimeout(()=>{if(nyt===nayt)vaihda(p,k,W,300)},650)}
+}
+function vaihda(p,k,w,ms){
+ const v=nyt,par=v&&v.proj===P?{w:v.view.yaw()+v.s*R,pitch:v.view.pitch(),fov:v.view.fov()}:{w:(p.alku??0)*R,pitch:.02,fov:75*R};
+ const u=nakyma(p,k,w,par);nyt={...u,p,k,proj:P};F=p.kerros;
+ u.sc.switchTo({transitionDuration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms},()=>{for(const s of viewer.listScenes())if(s!==nyt.sc&&s!==u.sc)viewer.destroyScene(s)});
+ keila()
+}
+function keila(){
+ const e=$('keila');if(!e||!nyt)return;const nak=nyt.p.kerros===F&&suunta(nyt.k,nyt.p)!=null;e.hidden=!nak;if(!nak)return;
+ const h=Math.min(1.2,Marzipano.util.convertFov?Marzipano.util.convertFov.vtoh(nyt.view.fov(),innerWidth,innerHeight)/2:.6),a=nyt.view.yaw()+nyt.s*R,x=t=>62+60*Math.sin(a+t),y=t=>62-60*Math.cos(a+t);
+ e.querySelector('path').setAttribute('d',`M62 62L${x(-h)} ${y(-h)}A60 60 0 0 1 ${x(h)} ${y(h)}Z`)
+}
+// Valitse piste: jos sitä ei ole kuvattu valittuna päivänä, näytä lähin kuvauskerta.
+function valitsePiste(p){seis();
+ $('pohja').classList.remove('auki','iso');$('avaaPohja').setAttribute('aria-expanded',false);
+ let k=nyt.k;if(!kuvat(k)[p.id]){const i=D.kerrat.indexOf(k);k=D.kerrat.filter(x=>kuvat(x)[p.id]).sort((a,b)=>Math.abs(D.kerrat.indexOf(a)-i)-Math.abs(D.kerrat.indexOf(b)-i))[0];
+  if(!k)return viesti(`Pistettä ${p.nimi} ei ole vielä kuvattu.`);viesti(`${p.nimi}: ei kuvaa ${pvm(nyt.k.id)}. Näytetään ${pvm(k.id)}.`)}
+ nayta(p,k)
+}
+function valitseKerta(k){seis();if(!kuvat(k)[nyt.p.id])return viesti(`${nyt.p.nimi}: ei kuvaa ${pvm(k.id)}.`);if(k!==nyt.k)nayta(nyt.p,k)}
+const kay=d=>{let i=D.kerrat.indexOf(nyt.k)+d;while(D.kerrat[i]&&!kuvat(D.kerrat[i])[nyt.p.id])i+=d;return D.kerrat[i]};
+function piirra(){
+ const{p,k}=nyt,fl=D.kerrokset.find(x=>x.id===p.kerros);
+ $('nimi').textContent=p.nimi;$('ala').textContent=[fl.nimi,pvm(k.id),k.vaihe].filter(Boolean).join(', ');
+ const L=$('kerrat'),sl=L.scrollLeft;L.replaceChildren(...D.kerrat.map(x=>{const y=kuvat(x)[p.id],li=E('li'),b=E('button',y?'':'ei'),r=E('span','ruutu',y?'':'Ei kuvaa');
+  if(y&&y.pieni)r.style.backgroundImage=`url("${url(y.pieni)}")`;b.append(r,E('span','akseli'),E('span','pvm',pvm(x.id)));if(x.vaihe)b.append(E('span','vaihe',x.vaihe));
+  if(x===k)b.setAttribute('aria-current','true');b.onclick=()=>valitseKerta(x);li.append(b);return li}));
+ L.scrollLeft=sl;const c=L.querySelector('[aria-current]').parentNode;L.scrollTo({left:c.offsetLeft-L.offsetLeft-(L.clientWidth-c.clientWidth)/2,behavior:'smooth'});
+ $('ed').disabled=!kay(-1);$('seur').disabled=!kay(1);piirraPohja()
+}
+function piirraPohja(){
+ const{p,k}=nyt,fl=D.kerrokset.find(x=>x.id===F),ps=D.pisteet.filter(x=>x.kerros===F),B=$('kuva');
+ $('kerrokset').replaceChildren(...D.kerrokset.map(x=>{const b=E('button','',x.nimi);b.setAttribute('aria-pressed',x.id===F);b.onclick=()=>{F=x.id;piirraPohja()};return b}));
+ $('kerrokset').hidden=D.kerrokset.length<2;$('iso').hidden=!fl.pohjakuva;B.hidden=!fl.pohjakuva;$('eiPohjaa').hidden=!!fl.pohjakuva;B.replaceChildren();
+ if(fl.pohjakuva){B.style.aspectRatio=fl.suhde;const i=E('img');i.src=url(fl.pohjakuva);i.alt='Pohjakuva, '+fl.nimi;B.append(i);
+  const c=E('div');c.id='keila';c.innerHTML='<svg viewBox="0 0 124 124"><path fill="#ff6b3a" fill-opacity=".42"/></svg>';c.style.left=p.x+'%';c.style.top=p.y+'%';B.append(c);
+  for(const x of ps){const b=E('button','piste '+(x.x>55?'o':'v')+(kuvat(k)[x.id]?'':' ei'));b.style.left=x.x+'%';b.style.top=x.y+'%';b.setAttribute('aria-label',x.nimi+(kuvat(k)[x.id]?'':', ei kuvaa valittuna päivänä'));
+   if(x===p)b.setAttribute('aria-current','true');b.append(E('i'),E('span','',x.nimi));b.onclick=()=>valitsePiste(x);B.append(b)}}
+ $('lista').replaceChildren(...ps.map(x=>{const li=E('li'),b=E('button',kuvat(k)[x.id]?'':'ei',x.nimi);if(x===p)b.setAttribute('aria-current','true');b.onclick=()=>valitsePiste(x);li.append(b);return li}));
+ keila()
+}
+$('ed').onclick=()=>{seis();const k=kay(-1);k&&nayta(nyt.p,k)};$('seur').onclick=()=>{seis();const k=kay(1);k&&nayta(nyt.p,k)};
+function seis(){clearTimeout(toisto);toisto=0;$('toisto').setAttribute('aria-pressed',false);$('toisto').setAttribute('aria-label','Toista aikajana')}
+async function askel(){const t=toisto;await nayta(nyt.p,kay(1)||D.kerrat.find(k=>kuvat(k)[nyt.p.id]));if(toisto===t)toisto=setTimeout(askel,3500)}
+$('toisto').onclick=()=>{if(toisto)return seis();$('toisto').setAttribute('aria-pressed',true);$('toisto').setAttribute('aria-label','Pysäytä toisto');toisto=setTimeout(askel,50)};
+$('iso').onclick=()=>$('pohja').classList.toggle('iso');
+$('avaaPohja').onclick=()=>$('avaaPohja').setAttribute('aria-expanded',$('pohja').classList.toggle('auki'));
+$('koko').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()??Promise.reject()).catch(()=>viesti('Selain ei salli koko näytön tilaa tässä.'))};
+addEventListener('resize',keila);
+const S=$('projekti');for(const[i,n]of TESTIT){const o=E('option','',n);o.value=i;S.append(o)}
+S.onchange=()=>avaa(S.value);
+const alku=q.get('projekti')||(OK.test(location.hash.slice(1))?location.hash.slice(1):'')||TESTIT[0][0];
+S.hidden=q.has('projekti');if(TESTIT.some(t=>t[0]===alku))S.value=alku;
+if(!window.Marzipano)tila('Katselin ei käynnistynyt','Lataa sivu uudelleen.');
+else try{viewer=new Marzipano.Viewer($('pano'),{controls:{mouseViewMode:'drag',scrollZoom:true}});
+ const g=document.createElement('canvas').getContext('webgl');maxT=g?g.getParameter(g.MAX_TEXTURE_SIZE):4096;avaa(alku,q.get('kerta'),q.get('piste'))
+}catch(e){console.error(e);tila('Selain ei tue 360-kuvia','Avaa kohde uudemmalla selaimella.')}
+}
+</script>
+</body>
+</html>

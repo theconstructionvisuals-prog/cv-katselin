@@ -1,1 +1,26 @@
 # cv-katselin
+
+Construction Visualsin yhteinen kohdekatselin. Yksi koodi kaikille projekteille.
+
+**Repo on julkinen. Tänne ei viedä asiakkaiden aineistoa, tunnuksia tai avaimia.** Kansiossa `aineisto/` on vain testi- ja demoaineistoa.
+
+## Osoite
+
+| Parametri | Esimerkki | Merkitys |
+| --- | --- | --- |
+| `projekti` | `testikoulu` | Projektin tunnus |
+| `kerta` | `2027-05-14` | Kuvauspäivä, tyhjänä uusin |
+| `piste` | `k1-p03` | Kamerapiste (valinnainen) |
+| `nakyma` | `aikajana` | Vain drone-aikajana ilman pohjakuvaa (valinnainen) |
+
+## Sisältö
+
+- `index.html` – katselin
+- `marzipano.js` – Marzipano 0.10.2 (Google, Apache 2.0)
+- `aineisto/<projekti>/projekti.json` – kerrokset, kamerapisteet ja kuvauskerrat
+- `tyokalu/julkaise.py` – kokeiluversio: tekee katselukopiot ja projekti.json-tiedoston kansiorakenteesta
+
+## Haarat
+
+- `kehitys` – kehitystyö
+- `main` – muutokset vain omistajan hyväksynnällä
