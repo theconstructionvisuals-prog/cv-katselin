@@ -165,6 +165,7 @@ async function avaa(id,kerta,piste){
  if(n!==pyynto)return;
  if(r.status===401)return tila('Kirjaudu uudelleen','Kirjautumisesi on vanhentunut. Lataa sivu uudelleen.');
  if(r.status===403)return tila('Ei käyttöoikeutta','Tunnuksellasi ei ole oikeutta tähän kohteeseen.');
+ if(r.status>=500)return tila('Aineistoon ei saada yhteyttä','Yritä hetken kuluttua uudelleen.');
  if(!r.ok)return tila('Kohdetta ei löytynyt','Tarkista projektin tunnus.');
  try{D=await r.json()}catch{return tila('Kohdetta ei voitu avata','Projektin tiedot ovat virheelliset.')}
  if(n!==pyynto)return;
