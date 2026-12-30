@@ -1,9 +1,9 @@
 {
  "versio": 1,
  "projekti": {
-  "tunnus": "kuvademo-naantali",
+  "tunnus": "kuvademo",
   "nimi": "Kuvademo",
-  "paikka": "Naantali",
+  "paikka": "Esimerkkikuvia",
   "nakyvyys": "demo"
  },
  "kerrokset": [
