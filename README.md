@@ -18,6 +18,7 @@ Construction Visualsin yhteinen kohdekatselin. Yksi koodi kaikille projekteille.
 ## Sisältö
 
 - `index.html` – katselin
+- `logo.png`, `kuvake.png`, `jakokuva.png` – Construction Visualsin logo eri kokoina
 - `marzipano.js` – Marzipano 0.10.2 (Google, Apache 2.0)
 - `aineisto/<projekti>/projekti.json` – kerrokset, kamerapisteet ja kuvauskerrat
 - `tyokalu/julkaise.py` – kokeiluversio: tekee katselukopiot ja projekti.json-tiedoston kansiorakenteesta
