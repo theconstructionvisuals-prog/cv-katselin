@@ -35,6 +35,7 @@ Construction Visualsin yhteinen kohdekatselin. Yksi koodi kaikille projekteille.
 - Paketti: `tyokalu/kokoa_palvelin.sh paketti.zip`, päivitys ilman asetuksia: `tyokalu/kokoa_palvelin.sh paketti.zip paivitys`
 - Hetznerin kansiot projektia kohti: `katselu/` (projekti.json, kuvat, pano, sisa, pohjat, tiilet, video) ja `aineisto/` (asiakkaan ladattavat tiedostot)
 - `projekti.json` / `tiedostot`: jokaisella tiedostolla `lataus` (polku), `koko` ja `crc`. Zip-paketti kootaan niistä lennossa.
+- `sisatilat.kerrokset`: rakennuksen kerros tai asemakartta. Asemakartalla on `"tyyppi":"ulko"`, ja sen pisteet nimetään `u-p01`. Painikkeen nimi on Sisältä, Pihalta tai Kartalta sen mukaan, mistä on kuvia.
 - Videot annetaan enintään 4 Mt:n paloina, jotta Storage Boxin yhteydet (enintään 10) vapautuvat nopeasti.
 - Asetukset täytetään vasta palvelimella tiedostoon `asetukset.php`. Täytettyä tiedostoa ei koskaan viedä tähän repoon.
 - Fontti Archivo: SIL Open Font License, `archivo-LICENSE.txt`
