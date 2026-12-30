@@ -12,6 +12,8 @@ Construction Visualsin yhteinen kohdekatselin. Yksi koodi kaikille projekteille.
 | `kerta` | `2027-05-14` | Kuvauspäivä, tyhjänä uusin |
 | `piste` | `k1-p03` | Kamerapiste (valinnainen) |
 | `nakyma` | `aikajana` | Vain drone-aikajana ilman pohjakuvaa (valinnainen) |
+| `upotus` | `1` | Piilottaa logon, kun katselin on sivustolla |
+| `yla` | `56` | Tyhjä tila yläreunassa pikseleinä sivuston valikolle |
 
 ## Sisältö
 

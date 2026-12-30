@@ -144,6 +144,9 @@ const JUURI=window.KATSELIN_JUURI||'aineisto/';
 const TESTIT=[['testikoulu','Testikoulu'],['kuvademo-naantali','Kuvademo']];
 const $=i=>document.getElementById(i),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const R=Math.PI/180,q=new URLSearchParams(location.search),OK=/^[a-z0-9-]{3,40}$/;
+// Sivustolle upotettuna: logo näkyy jo sivustolla, ja sivuston valikolle voi jättää tilaa.
+if(q.get('upotus')==='1')document.querySelector('.merkki').hidden=true;
+const YLA=Number(q.get('yla'));if(YLA>0&&YLA<=200)document.documentElement.style.setProperty('--t',YLA+'px');
 const AIKAJANA=q.get('nakyma')==='aikajana'; // vain yksi piste ja ajankohdat, ei pohjakuvaa
 let D,P,F,toisto=0,nyt=null,viewer,pyynto=0,ajastin,maxT=4096;
 const pvm=s=>{const[a,b,c]=s.split('-').map(Number);return `${c}.${b}.${a}`};
