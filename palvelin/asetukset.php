@@ -10,6 +10,6 @@ return [
     // Vasemmalla projektin tunnus (sama kuin kansion nimi), oikealla salasana, vähintään 12 merkkiä.
     // Kun vaihdat salasanan, kaikki aiemmin kirjautuneet joutuvat kirjautumaan uudelleen.
     'projektit' => [
-        'malliprojekti' => '',
+        'raisionlahti' => '',
     ],
 ];

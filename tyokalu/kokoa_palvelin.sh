@@ -4,6 +4,6 @@
 set -e
 cd "$(dirname "$0")/.."
 ulos=$(realpath -m "${1:?anna zip-tiedoston nimi}"); t=$(mktemp -d)
-cp -r palvelin/. "$t"; cp sivu.html marzipano.js logo.png kuvake.png archivo.woff2 archivo-LICENSE.txt "$t"
+cp -r palvelin/. "$t"; python3 tyokalu/siivoa.py sivu.html "$t/sivu.html"; cp marzipano.js logo.png kuvake.png archivo.woff2 archivo-LICENSE.txt "$t"
 if [ "$2" = paivitys ]; then rm "$t/asetukset.php"; fi
 rm -f "$ulos" "$t"/tila/*.json; (cd "$t" && zip -qr "$ulos" .); rm -rf "$t"
