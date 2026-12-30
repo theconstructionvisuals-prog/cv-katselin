@@ -1,5 +1,5 @@
 Options -Indexes
-<FilesMatch "^(asetukset\.php|\.ht.*|katselin\.html|.*\.(log|json))$">
+<FilesMatch "^(asetukset\.php|\.ht.*|katselin\.html|sivu\.html|.*\.(log|json))$">
     Require all denied
 </FilesMatch>
 <IfModule mod_headers.c>

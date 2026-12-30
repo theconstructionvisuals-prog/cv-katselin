@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projektisivun malli</title>
+<meta name="claude:search" content="Rakennusprojektin seurantasivu. Katsoja näkee projektin valmiusasteen, selaa kuvausviikkoja, katsoo 360-ilmakuvaa eri päiviltä, liikkuu sisätiloissa pohjakuvan avulla ja avaa ilmakuvat isoiksi. Tiedostot-näkymässä voi selata kansioita, hakea ja valita ladattavia tiedostoja. Vaalea ja suoraviivainen sivusto, jossa on kevyet otsikot. 360-aikajanalla voi vaihtaa paikkaa ja päivää sekä ilmasta että sisältä.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--alt:light-dark(#f5f5f7,#161618);--ink:light-dark(#1d1d1f,#f5f5f7);--sub:light-dark(#5f5f66,#a7a7ae);--line:light-dark(#d9d9de,#36363a);--link:light-dark(#b84200,#ff8a45);--o:#fe5e02;--g:max(22px,4vw,env(safe-area-inset-left,0px));--r:20px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:52px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Inter,-apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p,dl,dd,ol,ul,figure{margin:0;padding:0}ol,ul{list-style:none}img{display:block}
+button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--o);outline-offset:3px}
+.k{max-width:1240px;margin-inline:auto;padding-inline:var(--g)}
+.osio{padding-block:clamp(72px,10vw,140px)}.alt{background:var(--alt)}
+h2{font-size:clamp(34px,5.2vw,64px);line-height:1.04;font-weight:650;letter-spacing:-.034em;text-wrap:balance}
+.ing{font-size:clamp(18px,1.7vw,21px);line-height:1.45;color:var(--sub);max-width:36em;margin-top:16px;text-wrap:pretty}
+.paa{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:99px;background:var(--o);color:#1c0b00;font-weight:600;transition:background .2s}.paa:hover{background:#ff7d30}
+.toi{display:inline-flex;align-items:center;gap:6px;min-height:46px;font-weight:550;color:var(--link)}.toi:hover{text-decoration:underline;text-underline-offset:4px}.toi svg{width:13px;height:13px}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav{position:sticky;top:0;z-index:20;height:52px;background:light-dark(rgba(255,255,255,.8),rgba(12,12,13,.78));backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px)}
+nav .k{height:100%;display:flex;align-items:center;gap:clamp(14px,2.6vw,32px)}
+nav img{width:30px;height:32px}.nimi{display:flex;align-items:center;gap:11px;font-weight:600;margin-right:auto;white-space:nowrap}
+nav ul{display:flex;gap:clamp(14px,2.6vw,32px);font-size:14px}nav li a{display:grid;place-items:center;height:52px;color:var(--sub)}nav li a:hover{color:var(--ink)}
+.hero{position:relative;height:calc(100svh - 52px);min-height:560px;max-height:1000px;overflow:hidden;color:#fff;background:#6f93c4}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(18,42,84,.62),rgba(18,42,84,.28) 34%,transparent 52%,transparent 66%,rgba(8,8,10,.72))}
+.hero .t{position:absolute;z-index:1;inset:clamp(34px,7vh,76px) var(--g) auto;text-align:center}
+.hero h1{font-size:clamp(46px,9.4vw,132px);line-height:.98;font-weight:680;letter-spacing:-.05em}
+.hero .t p{font-size:clamp(19px,2.1vw,28px);line-height:1.3;font-weight:500;letter-spacing:-.02em;margin-top:14px}
+.hero .a{position:absolute;z-index:1;left:0;right:0;bottom:clamp(24px,4.4vh,44px)}
+.hero .a .k{display:flex;align-items:center;justify-content:center;gap:14px 26px;flex-wrap:wrap}.hero .toi{color:#fff}
+.viikot{display:grid;gap:clamp(24px,3vw,40px);margin-top:clamp(32px,4.5vw,60px)}
+.lava{position:relative;height:clamp(300px,54svh,620px);width:100%;border-radius:var(--r);overflow:hidden;background:#222;color:#fff;display:block;text-align:left}
+.lava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s,transform 1.2s cubic-bezier(.2,.7,.2,1)}.lava img.on{opacity:1}.lava:hover img.on{transform:scale(1.015)}
+.lava::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 38%,rgba(6,6,8,.78))}
+.lava .s{position:absolute;z-index:1;left:clamp(20px,3vw,40px);right:clamp(20px,3vw,40px);bottom:clamp(18px,2.6vw,34px);display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.lava b{display:block;font-size:clamp(30px,4.4vw,56px);line-height:1.02;font-weight:650;letter-spacing:-.036em}.lava small{display:block;font-size:17px;margin-top:6px}.lava .paa{margin-left:auto}
+.pylvaat{display:grid;grid-template-columns:repeat(var(--n),minmax(42px,1fr));gap:0 clamp(5px,1vw,14px);overflow-x:auto;scrollbar-width:thin;padding:4px}
+.pyl{display:flex;flex-direction:column;justify-content:flex-end;height:196px;text-align:center;font-variant-numeric:tabular-nums}
+.pyl span{white-space:nowrap;font-size:clamp(14px,1.5vw,19px);font-weight:600;padding-bottom:7px;color:var(--sub)}
+.pyl i{display:block;flex:none;height:calc(var(--v)*var(--b,118px));border-radius:9px 9px 3px 3px;background:light-dark(#cfcfd5,#3d3d42);transition:background .25s}.pyl:hover i{background:light-dark(#aeaeb6,#5a5a61)}
+.pyl em{font-style:normal;font-size:14px;color:var(--sub);padding-top:9px;white-space:nowrap}.pyl[aria-pressed=true] i{background:var(--o)}.pyl[aria-pressed=true] span,.pyl[aria-pressed=true] em{color:var(--ink);font-weight:650}
+.vaiheet{grid-column:1/-1;display:grid;grid-template-columns:subgrid;margin-top:10px}.vaiheet span{border-top:1px solid var(--line);padding-top:9px;font-size:14px;color:var(--sub);overflow:hidden;text-overflow:ellipsis}
+.jana2{display:grid;gap:0}.tiivis{display:flex;align-items:flex-end;gap:clamp(1px,.35vw,5px);height:132px;margin-inline:11px;touch-action:pan-y;cursor:pointer}.tiivis i{flex:1;height:calc(var(--v)*132px);border-radius:4px 4px 1px 1px;background:light-dark(#cfcfd5,#3d3d42);transition:background .15s}.tiivis i:hover{background:light-dark(#a5a5ae,#66666e)}.tiivis i.on{background:var(--o)}
+.sli{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;display:block}.sli::-webkit-slider-runnable-track{height:4px;border-radius:9px;background:var(--line)}.sli::-moz-range-track{height:4px;border-radius:9px;background:var(--line)}
+.sli::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 8px rgba(0,0,0,.34),0 0 0 1px rgba(0,0,0,.06)}.sli::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.34)}
+.rajat{display:flex;margin-inline:11px;font-size:14px;color:var(--sub)}.rajat span{flex:var(--f) 1 0;border-left:1px solid var(--line);padding:3px 4px 3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rajat.v{font-weight:600;color:var(--ink)}
+.lnap{position:absolute;z-index:2;right:clamp(20px,3vw,40px);top:clamp(18px,2.6vw,30px);display:flex;gap:8px}.lavak{position:relative}
+.liuku.pitka{align-items:center;gap:4px;width:min(620px,100%);padding:2px 6px;overflow:visible;--line:rgba(255,255,255,.38)}.liuku.pitka b{flex:none;width:6.2em;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}.liuku.pitka button{padding:0;width:40px;display:grid;place-items:center}.liuku.pitka button svg{width:18px;height:18px}.liuku.pitka button:disabled{opacity:.35}
+footer button{color:var(--link);min-height:44px;font-weight:550}
+.musta{background:#000;color:#f5f5f7;--sub:#a7a7ae;--line:#38383c;--link:#ff8a45;--ink:#f5f5f7}
+.pano{position:relative;overflow:hidden;background:#0c0c0e;color:#fff;height:min(78svh,820px)}
+.pano .n{position:absolute;inset:0;cursor:grab}.pano .n:active{cursor:grabbing}
+.pano .esi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(14px);transform:scale(1.06);transition:opacity .5s;pointer-events:none}
+.pano .v{position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(transparent,rgba(0,0,0,.66));pointer-events:none}
+.nap{position:absolute;z-index:3;right:max(18px,env(safe-area-inset-right,0px));top:18px;display:flex;flex-direction:column;gap:8px}
+.pyo{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(32,32,36,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#fff;transition:background .2s}.pyo:hover{background:rgba(70,70,76,.8)}.pyo:disabled{opacity:.35;cursor:default}.pyo svg{width:19px;height:19px}
+.pano.iso{position:fixed;inset:0;height:100dvh!important;z-index:60;border-radius:0}
+.aika{position:absolute;z-index:3;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:10px;padding-inline:16px}
+.liuku{position:relative;display:flex;background:rgba(32,32,36,.62);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:99px;padding:4px;overflow-x:auto;scrollbar-width:none}
+.liuku button{flex:none;height:40px;padding:0 clamp(11px,1.5vw,20px);border-radius:99px;font-size:15px;font-weight:550;white-space:nowrap;font-variant-numeric:tabular-nums;transition:background .25s,color .25s}.liuku button:hover{background:rgba(255,255,255,.14)}.liuku [aria-pressed=true]{background:#fff!important;color:#1d1d1f}
+.toista{width:48px;height:48px;flex:none}.toista .b,.toista[aria-pressed=true] .a{display:none}.toista[aria-pressed=true] .b{display:block}
+.sisa{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:clamp(20px,2.6vw,36px);margin-top:clamp(32px,4.5vw,60px)}
+.sisa .pano{height:min(68svh,620px);border-radius:var(--r)}
+.kartta{display:flex;flex-direction:column;gap:18px}.kerr{display:flex;background:light-dark(#e6e6ea,#2a2a2d);border-radius:99px;padding:3px}.kerr button{flex:1;height:40px;border-radius:99px;font-size:15px;font-weight:550}.kerr [aria-pressed=true]{background:light-dark(#fff,#5c5c62)}
+.pohja{position:relative;background:#fff;border-radius:14px;overflow:hidden}.pohja img{width:100%;height:100%;object-fit:fill}
+.pohja button{position:absolute;width:44px;height:44px;margin:-22px;display:grid;place-items:center}.pohja i{width:17px;height:17px;border-radius:50%;background:#1d1d1f;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45);transition:transform .2s}.pohja [aria-pressed=true] i{background:var(--o);transform:scale(1.4)}
+.pist button{display:flex;width:100%;min-height:46px;align-items:center;border-top:1px solid var(--line);text-align:left}.pist button:hover{color:var(--link)}.pist [aria-pressed=true]{font-weight:650;color:var(--link)}
+.kuvat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1vw,14px);margin-top:clamp(32px,4.5vw,60px)}
+.kuvat button{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--line);cursor:zoom-in}.kuvat img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}.kuvat button:hover img{transform:scale(1.035)}
+.kuvat button:first-child{grid-area:span 2/span 2;aspect-ratio:auto}.kuvat button:nth-child(n+6){grid-column:span 2;aspect-ratio:2/1}
+.videot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(14px,1.6vw,22px);margin-top:clamp(32px,4.5vw,60px)}
+.video{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#1a1a1c;color:#fff;display:block}.video img,.video iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}.video img{transition:transform .9s cubic-bezier(.2,.7,.2,1)}.video:hover img{transform:scale(1.03)}
+.video::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(0,0,0,.12) 45%,rgba(0,0,0,.72))}
+.video .p{position:absolute;z-index:2;left:50%;top:50%;width:74px;height:74px;margin:-37px;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;color:#1d1d1f;transition:transform .25s}.video:hover .p{transform:scale(1.07)}.video .p svg{width:28px;height:28px;fill:currentColor;stroke:none;margin-left:4px}
+.video b{position:absolute;z-index:2;left:24px;bottom:18px;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.tie{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,6vw,96px)}.tie dl div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:16px;padding:17px 0;border-top:1px solid var(--line)}.tie dt{color:var(--sub)}.tie dd{font-weight:550}
+footer{padding-block:34px;font-size:14px;color:var(--sub);border-top:1px solid var(--line)}footer .k{display:flex;gap:10px 28px;flex-wrap:wrap;align-items:center}footer img{width:38px;height:40px}footer #mallit,footer #ulos{margin-left:auto}
+.vp{padding-top:clamp(34px,5vw,68px)}.vr{display:flex;align-items:center;gap:10px}.vr .toi{margin-right:auto}.vr .pyo{background:var(--alt);color:var(--ink)}.vr .pyo:hover:not(:disabled){background:var(--line)}
+.vp h1{font-size:clamp(52px,9.4vw,124px);line-height:.98;font-weight:680;letter-spacing:-.05em;margin-top:clamp(10px,2vw,24px)}
+.fak{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:22px 28px;margin:clamp(24px,3.4vw,44px) 0 clamp(30px,4vw,54px)}.fak dt{font-size:15px;color:var(--sub)}.fak dd{font-size:clamp(20px,2vw,26px);font-weight:600;letter-spacing:-.022em;margin-top:3px}
+.vk{width:100%;aspect-ratio:2/1;max-height:720px;object-fit:cover;border-radius:var(--r)}
+.edse{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.6vw,22px)}.edse a{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;color:#fff;background:#222}.edse a:only-child{grid-column:1/-1;aspect-ratio:3/1}.edse img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1)}.edse a:hover img{transform:scale(1.03)}.edse a::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.72))}.edse div{position:absolute;z-index:1;left:clamp(16px,2vw,28px);bottom:clamp(13px,1.8vw,24px)}.edse b{display:block;font-size:clamp(20px,2.6vw,34px);font-weight:650;letter-spacing:-.03em;line-height:1.1}
+.malli3d{display:flex;gap:8px 30px;align-items:baseline;flex-wrap:wrap}.malli3d h3{font-size:clamp(22px,2.4vw,30px);font-weight:650;letter-spacing:-.028em}.malli3d p{color:var(--sub)}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000;color:#fff;overflow:hidden}dialog::backdrop{background:#000}
+.rulla{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.rulla div{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;padding:70px clamp(0px,6vw,92px) 34px}.rulla img{width:100%;height:100%;object-fit:contain}
+dialog .pyo{position:absolute;z-index:2}.sul{right:18px;top:14px}.ed{left:18px;top:50%;margin-top:-22px}.se{right:18px;top:50%;margin-top:-22px}#lask{position:absolute;left:24px;top:24px;font-variant-numeric:tabular-nums;font-weight:550}
+.tyo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:clamp(24px,3vw,40px) 0 8px}
+.haku{flex:1 1 260px;height:46px;border-radius:99px;border:0;background:var(--alt);color:var(--ink);font:inherit;font-size:17px;padding:0 20px}.haku::placeholder{color:var(--sub)}
+.polku{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;font-weight:550;min-height:46px}.polku a{color:var(--link)}.polku a:hover{text-decoration:underline;text-underline-offset:4px}.polku svg{width:12px;height:12px;color:var(--sub)}
+.kansiot{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin:14px 0 26px}
+.kansiot a{display:flex;align-items:center;gap:15px;padding:15px 18px;border-radius:16px;background:var(--alt);transition:background .2s}.kansiot a:hover{background:var(--line)}.kansiot svg{width:34px;height:34px;flex:none;color:var(--o);fill:var(--o);stroke:none}.kansiot b{display:block;font-weight:600}.kansiot small{color:var(--sub);font-size:14px}
+.rivit li{display:grid;grid-template-columns:44px 72px minmax(0,1fr) 7em 6em 48px;gap:0 14px;align-items:center;border-top:1px solid var(--line);min-height:70px;font-variant-numeric:tabular-nums}.rivit li:last-child{border-bottom:1px solid var(--line)}
+.rivit li:has(:checked){background:color-mix(in srgb,var(--o) 9%,transparent)}.rivit label{display:grid;place-items:center;width:44px;height:44px;cursor:pointer}.rivit input,.kaikki input{width:20px;height:20px;accent-color:var(--o);margin:0}
+.rivit .e{width:72px;height:50px;border-radius:8px;overflow:hidden;background:#fff}.rivit .e img{width:100%;height:100%;object-fit:cover}.rivit .n{text-align:left;overflow-wrap:anywhere;font-weight:550}.rivit .n:hover{color:var(--link)}.rivit small{color:var(--sub);font-size:15px}.rivit .n small{display:none}
+.lat{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--link)}.lat:hover{background:var(--alt)}.lat svg{width:20px;height:20px}
+.kaikki{display:flex;align-items:center;gap:12px;min-height:54px;padding-left:12px;color:var(--sub)}.kaikki label{display:flex;gap:14px;align-items:center;min-height:44px;cursor:pointer}.kaikki .toi{margin-left:auto}
+.palkki{position:sticky;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:10;display:flex;align-items:center;gap:8px 20px;width:max-content;max-width:100%;margin:22px auto 0;padding:8px 8px 8px 24px;border-radius:99px;background:light-dark(rgba(29,29,31,.93),rgba(60,60,66,.95));color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.28)}.palkki button:not(.paa){min-height:44px;color:#d5d5da}
+.ilmo{min-height:1.5em;text-align:center;color:var(--sub);margin-top:14px}.tyhja{padding:44px 0;color:var(--sub)}
+.kaikki *,.palkki *{white-space:nowrap}.kaikki .toi svg{width:17px;height:17px}.tl{display:flex;align-items:center;justify-content:space-between;gap:24px 40px;flex-wrap:wrap}
+#virhe{padding:20vh var(--g);text-align:center}
+@media(max-width:820px){.sisa,.tie{grid-template-columns:minmax(0,1fr)}.kartta{order:-1}.pist{display:none}.sisa .pano{height:58svh}.fak{grid-template-columns:1fr 1fr}.pano{height:66svh}}
+@media(max-width:640px){.pois{display:none}.rivit li{grid-template-columns:40px 60px minmax(0,1fr) 44px;gap:0 10px}.rivit .e{width:60px;height:46px}.rivit li>small{display:none}.rivit .n small{display:block;font-weight:400;font-size:14px}.palkki{padding-left:18px;gap:8px 12px;font-size:15px}.palkki .paa{padding-inline:18px}.rivit li{padding-block:9px}.rivit .n{line-height:1.3}.kaikki{padding-left:10px;font-size:15px}.polku{font-size:16px}.nimi span{display:none}.lava{height:56svh}.rajat:not(.v){display:none}.lava .paa{margin-left:0}.kuvat{grid-template-columns:1fr 1fr}.kuvat button:first-child{grid-area:auto/span 2;aspect-ratio:4/3}.kuvat button:nth-child(n+6){grid-column:auto;aspect-ratio:4/3}.kuvat button:last-child:nth-child(odd){grid-column:auto}.kuvat button:nth-child(7){grid-column:auto}.pyl{height:160px;--b:88px}.pyl em{font-size:13px}.vk{aspect-ratio:4/3}.hero>img{object-position:62% 0}.aika{justify-content:flex-start}.vaiheet span{font-size:13px}.liuku button{height:44px}.ed,.se{display:none}.rulla div{padding-inline:0}.video b{left:18px;bottom:14px;font-size:17px}.tie dl div{grid-template-columns:minmax(0,8.5em) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+/* ---- Suora linja */
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--r:0px;--hf:Archivo;--hw:300;--hl:-.035em;--hs:118%;--k:.84;--bg:light-dark(#fff,#0e0e0f);--alt:light-dark(#f3f3f1,#181819);--ink:light-dark(#161617,#f2f2f0);--nb:light-dark(#161617,#f2f2f0);--nt:light-dark(#fff,#161617)}
+body{font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-size:17px;letter-spacing:0}
+h1,h2,.malli3d h3,.lava b,.edse b,#pnimi,.fak dd,.tb dd{font-family:var(--hf),Inter,sans-serif!important;font-weight:var(--hw)!important;letter-spacing:var(--hl)!important;font-stretch:var(--hs)}
+h2{font-size:calc(clamp(38px,5vw,66px)*var(--k));line-height:1.06}.vp h1{font-size:calc(clamp(56px,9vw,124px)*var(--k))!important}
+.ing{font-size:19px;max-width:34em}
+.paa,.liuku,.liuku button,.pyo,.kerr,.kerr button,.pohja,.kuvat button,.haku,.kansiot a,.palkki,.rivit .e,.pyl i,.tiivis i,.video .p,.lat{border-radius:0!important}
+.paa{background:var(--nb);color:var(--nt);font-weight:500;padding:0 26px}.paa:hover{background:light-dark(#3a3a3c,#fff)}.lava .paa,.palkki .paa,.hero.c .paa{background:#fff;color:#161617}.lava .paa:hover,.palkki .paa:hover{background:#e6e6e3}
+.toi{color:var(--ink);font-weight:500}.toi svg{color:var(--o)}
+nav{height:68px;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--line)}nav li a{height:67px;font-size:16px}nav .nimi{font-weight:500}html{scroll-padding-top:67px}.polku{border:0}
+.kuvat{gap:6px}.edse,.videot{gap:6px}
+.sli::-webkit-slider-thumb{width:12px;height:30px;margin-top:-13px;border-radius:0;background:var(--ink);box-shadow:none}.sli::-moz-range-thumb{width:12px;height:30px;border-radius:0;background:var(--ink);box-shadow:none}.sli::-webkit-slider-runnable-track{height:1px;background:var(--sub)}.sli::-moz-range-track{height:1px;background:var(--sub)}
+.pitka .sli::-webkit-slider-thumb{background:#fff}.pitka .sli::-moz-range-thumb{background:#fff}.tiivis,.rajat{margin-inline:5px}
+.pyl[aria-pressed=true] span,.pyl[aria-pressed=true] em,.rajat.v,.kansiot b,.nimi,.tie dd,.rivit .n,.pyl span{font-weight:500}.video b{font-weight:500}
+.k{max-width:1520px}
+.ot3{display:flex;align-items:flex-end;justify-content:space-between;gap:26px 40px;flex-wrap:wrap;padding-block:clamp(72px,9vw,130px) clamp(28px,3.4vw,48px)}.musta .kerr{background:#2a2a2b;padding:0}.til{width:260px}.musta .kerr button{height:46px;color:#d8d8d5}.musta .kerr [aria-pressed=true]{background:#fff;color:#161617}
+.kehys3{position:relative}.kehys3 .kartta{position:absolute;z-index:4;left:var(--g);top:22px;width:clamp(270px,25vw,370px);gap:0;background:#fff;order:0}.kehys3 .kartta .kerr{background:#2a2a2b}.pohja .ei i{background:#fff;border-color:#8a8a8a}.pohja button{z-index:2}.pohja i{border-width:3px}
+.vertaa{display:none}.rauha .vertaa{display:inline-flex;background:#fff;color:#161617}.rauha .toista,.rauha .liuku{display:none}
+.keila{position:absolute;width:0;height:0;pointer-events:none}.keila svg{position:absolute;left:-52px;top:-52px;width:104px;height:104px;overflow:visible;stroke:none;fill:var(--o);fill-opacity:.38}
+.paik{position:absolute;z-index:3;left:var(--g);bottom:calc(max(22px,env(safe-area-inset-bottom,0px)) + 4px);pointer-events:none}.paik b{display:block;font-size:clamp(24px,2.4vw,36px);line-height:1.1}.paik span{font-size:16px;color:#e4e4e1}.liuku button:disabled{opacity:.35;cursor:default;text-decoration:line-through}.huom3{padding-block:16px;font-size:15px;color:var(--sub)}.iso .paik{left:26px}
+@media(max-width:1000px){.paik{bottom:calc(max(22px,env(safe-area-inset-bottom,0px)) + 62px)}}
+@media(max-width:820px){.kehys3 .kartta{position:relative;left:0;top:0;width:auto;margin-inline:var(--g);margin-bottom:14px;max-width:460px}.til{width:100%}.paik{left:18px}}
+/* videosoitin ja avausvideo */
+.video.oma{width:100%;text-align:left}.soi::before{content:none}.soi video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}.soi:fullscreen{width:100%;height:100%;aspect-ratio:auto}
+.soi .oh{position:absolute;z-index:3;inset:auto 0 0;padding:44px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.78));display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px 44px;align-items:center;gap:0 8px;transition:opacity .25s;--ink:#fff;--sub:rgba(255,255,255,.55)}
+.soi.piilo .oh{opacity:0;pointer-events:none}.soi.piilo{cursor:none}.soi .oh .sli{grid-column:1/-1;height:30px}.soi .oh .sli::-webkit-slider-thumb{height:18px;margin-top:-9px}.soi .oh .sli::-moz-range-thumb{height:18px}
+.soi .oh button{height:44px;display:grid;place-items:center;color:#fff}.soi .oh svg{width:22px;height:22px}.soi .oh .laatu{padding:0 10px;font-size:15px;font-weight:500}.soi .aikat{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.soi .viesti{position:absolute;z-index:2;inset:0;display:grid;place-items:center;text-align:center;padding:20px;pointer-events:none;font-weight:500}.soi .viesti:empty{display:none}
+.hero.c>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;transition:opacity 1.2s}.hero.c>video.on{opacity:1}.hero.c>.seis{position:absolute;z-index:2;right:var(--g);top:18px}
+@media(max-width:640px){.hero.c>video{object-position:62% 50%}}
+/* galleria, kun kuvia on muu määrä kuin 5 tai 7 */
+.kuvat.tasa{grid-template-columns:repeat(var(--c),minmax(0,1fr))}.kuvat.tasa button:nth-child(n){grid-area:auto;aspect-ratio:4/3}.kuvat.tasa button:only-child{aspect-ratio:2/1}
+@media(max-width:640px){.kuvat.tasa{grid-template-columns:1fr 1fr}.kuvat.tasa.pariton button:first-child{grid-column:1/-1}}
+/* viikkolista */
+.vsuo{display:flex;flex-wrap:wrap;gap:8px;margin:clamp(22px,3vw,36px) 0 clamp(20px,2.6vw,32px)}.vsuo button{min-height:44px;padding:0 16px;border:1px solid var(--line);font-size:16px}.vsuo button:hover{border-color:var(--ink)}.vsuo [aria-pressed=true]{background:var(--nb);color:var(--nt);border-color:var(--nb)}
+.vvuosi{font-size:24px;margin:34px 0 14px}.vli{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:30px 14px}.vli a{display:grid;gap:12px}.vli img{width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--alt)}.vli a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.vli .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:baseline}.vli b{font-size:23px;line-height:1.2;font-weight:400;font-stretch:108%}.vli em{font-style:normal;font-variant-numeric:tabular-nums}.vli small{grid-column:1/-1;font-size:15px;color:var(--sub)}
+@media(max-width:640px){.vli{grid-template-columns:minmax(0,1fr);gap:0}.vli li{border-top:1px solid var(--line)}.vli li:last-child{border-bottom:1px solid var(--line)}.vli a{grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center;padding-block:10px}.vli b{font-size:20px}}
+/* avausnäkymät */
+.hero{height:auto;min-height:0;max-height:none;overflow:visible;color:var(--ink);background:none}.hero::after{content:none}
+.hero>img{position:static;display:block}.hero h1{font-size:calc(clamp(50px,9.2vw,148px)*var(--k));line-height:.96}
+.tb{display:grid;grid-template-columns:repeat(4,1fr)}.tb div{padding:16px 18px 18px 0}.tb div+div{border-left:1px solid var(--line);padding-left:18px}.tb dt{font-size:15px;color:var(--sub)}.tb dd{font-size:clamp(20px,1.9vw,28px);line-height:1.2;margin-top:2px}
+.hero .lk{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap}.hero .al{color:var(--sub);font-size:18px}
+.hero.c{position:relative;height:calc(100svh - 68px);min-height:580px;max-height:1080px;overflow:hidden;color:#fff;--sub:#dcdcd8;--line:rgba(255,255,255,.42);display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--g) clamp(18px,3vh,30px)}
+.hero.c>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}.hero.c::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(12,14,18,.05) 28%,rgba(12,14,18,.78))}.hero.c>:not(img,video,.seis){position:relative;z-index:1}.hero.c h1{margin-left:-.05em}.hero.c .al{display:none}.hero.c .tb{border-top:1px solid var(--line);margin-top:clamp(16px,2.6vh,28px)}.hero.c .lk{position:absolute;right:var(--g);bottom:calc(clamp(18px,3vh,30px) + 118px)}.hero.c .toi{color:#fff}
+@media(max-width:820px){.tb{grid-template-columns:1fr 1fr}.tb div,.tb div+div{border:0;border-bottom:1px solid var(--line);padding:10px 0 12px}.hero .lk{align-items:flex-start}.hero.c .lk{position:static;padding-top:18px;order:9}}
+@media(max-width:640px){.rivit .n{font-size:15.5px}nav{height:58px}nav li a{height:57px;font-size:15px}.hero.c{height:auto;min-height:calc(100svh - 58px);max-height:none;padding-top:38svh}.hero.c h1{font-size:min(42px,10vw);line-height:1.04;margin-left:0;overflow-wrap:anywhere}.hero.c::after{background:linear-gradient(rgba(12,14,18,.05) 22%,rgba(12,14,18,.82) 74%)}.hero.c .tb{grid-template-columns:minmax(min-content,5fr) minmax(min-content,7fr);column-gap:0}.hero.c .tb dd{font-size:clamp(15px,4.4vw,18px);font-stretch:106%;overflow-wrap:normal;hyphens:manual}.hero.c .paa{width:100%;justify-content:center}}
+</style></head><body>
+<nav aria-label="Päävalikko"><div class="k"><a class="nimi" href="#koti"><img src="logo.png" alt="Construction Visuals"><span id="pn">Malliprojekti</span></a><ul><li><a href="#kuvat">Uusimmat</a></li><li><a href="#ilmasta">360</a></li><li><a href="#viikot">Viikot</a></li><li><a href="#tiedostot">Tiedostot</a></li></ul></div></nav>
+<main id="m"></main>
+<footer><div class="k"><img src="logo.png" alt=""><span>Construction Visuals</span><span>Rakennusprojektin visuaalinen dokumentointi</span><button id="kaksi" type="button">Kokeile 70 kuvauskerran projektia</button><button id="alku" type="button">Kokeile projektin alkuvaihetta</button><span id="mallit">Malli, esimerkkitiedot</span><form id="ulos" method="post" hidden><button name="ulos" value="1">Kirjaudu ulos</button></form></div></footer>
+<dialog id="iso" aria-label="Kuva suurena"><div class="rulla" id="rulla" tabindex="0"></div><span id="lask"></span><button class="pyo sul" aria-label="Sulje"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button><button class="pyo ed" aria-label="Edellinen kuva"><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg></button><button class="pyo se" aria-label="Seuraava kuva"><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6"/></svg></button></dialog>
+<script src="marzipano.js"></script>
+<script>
+{
+const JUURI=window.PROJEKTI_JUURI||'',YT_UPOTUS=!!window.PROJEKTI_JUURI,LATAUS=window.PROJEKTI_LATAUS||''; // malli avaa videon YouTubessa, valmis sivu upottaa sen
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const HILJAA=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pvm=(s,v=1)=>{const[a,b,c]=s.split('-').map(Number);return c+'.'+b+'.'+(v?a:'')};
+const kuva=(n,w)=>JUURI+'kuvat/'+n+'_'+w+'.jpg',ss=n=>[600,1200,2048].map(w=>kuva(n,w)+' '+w+'w').join(',');
+const img=(n,z,alt='',lisa='')=>`<img src="${h(kuva(n,1200))}" srcset="${h(ss(n))}" sizes="${z}" alt="${h(alt)}" ${lisa}>`;
+const N='<svg viewBox="0 0 14 14"><path d="m5 2 5 5-5 5"/></svg>';
+let D,panot=[],tarkkailijat=[];
+
+// ---- 360-kuva. Ensin kevyt versio, sitten tarkempi samaan kohtaan.
+function Pano(el,{esi,pitch=.12,fov=1.25,pyori=false,katse}={}){
+ el.insertAdjacentHTML('afterbegin',`<div class="n"></div>${esi?`<img class="esi" src="${h(esi)}" alt="">`:''}<div class="v"></div><div class="nap"><button class="pyo" data-t="iso" aria-label="Koko näyttö"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button><button class="pyo" data-t="in" aria-label="Lähennä"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button><button class="pyo" data-t="ut" aria-label="Loitonna"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button></div>`);
+ let v,nyt,viim,off=0,n=0,koski=!pyori||HILJAA,maxT=4096;
+ const alas=()=>{koski=true;v?.stopMovement()};
+ function luo(){v=new Marzipano.Viewer($('.n',el),{controls:{mouseViewMode:'drag',scrollZoom:false}});const g=document.createElement('canvas').getContext('webgl');maxT=g?g.getParameter(g.MAX_TEXTURE_SIZE):4096;$('.n',el).addEventListener('pointerdown',alas)}
+ const lataa=u=>new Promise((o,x)=>{const i=new Image;i.crossOrigin='anonymous';i.onload=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(o);i.onerror=x;i.src=u});
+ const vaihda=(lahde,geo,raja,ms,alku,su)=>{const p=nyt&&!alku?{yaw:nyt.yaw()+off-su,pitch:nyt.pitch(),fov:nyt.fov()}:{yaw:(alku?.yaw??0)-su,pitch:alku?.pitch??pitch,fov};off=su;const view=new Marzipano.RectilinearView(p,Marzipano.RectilinearView.limit.traditional(raja,1.75,2.1));
+  const s=v.createScene({source:lahde,geometry:geo,view,pinFirstLevel:true});nyt=view;const ilm=()=>nyt===view&&katse?.(view.yaw()+su);view.addEventListener('change',ilm);ilm();
+  viim=s;s.switchTo({transitionDuration:HILJAA?0:ms},()=>{for(const x of v.listScenes())if(x!==v.scene()&&x!==viim)v.destroyScene(x)});if(!koski)v.startMovement(Marzipano.autorotate({yawSpeed:.018,targetPitch:pitch,targetFov:null}))};
+ async function nayta(koot,{ms=900,yaw,pitch:pi,suunta=0}={}){const su=suunta*Math.PI/180;const m=++n;try{if(!v)luo()}catch{el.classList.add('ei');return}
+  const uusi=i=>i?null:yaw!=null?{yaw,pitch:pi}:nyt?null:{yaw:0,pitch:pi},esiPois=()=>{const e=$('.esi',el);if(e){e.style.opacity=0;setTimeout(()=>e.remove(),500)}};
+  // Tiilistä koottu täysikokoinen panoraama: kevyin taso heti, tarkemmat vain sieltä mihin katsotaan
+  if(koot.tiilet){const p=JUURI+koot.tiilet;try{await Promise.all([...'fblrud'].map(f=>lataa(`${p}/0/${f}/0/0.jpg`)))}catch{return}if(m!==n)return;
+   vaihda(Marzipano.ImageUrlSource.fromString(p+'/{z}/{f}/{y}/{x}.jpg',{concurrency:6}),new Marzipano.CubeGeometry(koot.tasot.map((s,i)=>({size:s,tileSize:Math.min(s,koot.tiili),...(i?{}:{fallbackOnly:true})}))),koot.tasot.at(-1)*1.25,ms,uusi(0),su);esiPois();return}
+  const w=Object.keys(koot).map(Number).filter(x=>x<=maxT).sort((a,b)=>a-b),tarve=el.clientWidth*devicePixelRatio>900?w:w.slice(0,2);
+  for(const[i,x]of tarve.entries()){const u=JUURI+koot[x];try{await lataa(u)}catch{return}if(m!==n)return;vaihda(Marzipano.ImageUrlSource.fromString(u),new Marzipano.EquirectGeometry([{width:x}]),8192,i?350:ms,uusi(i),su);esiPois();await new Promise(r=>setTimeout(r,ms+250));if(m!==n)return}}
+ const zoom=d=>{alas();nyt&&nyt.setFov(nyt.fov()*d)};
+ const iso=on=>{el.classList.toggle('iso',on);document.documentElement.style.overflow=on?'hidden':'';v?.updateSize()};
+ $('.nap',el).onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t==='in')zoom(.8);if(t==='ut')zoom(1.25);if(t==='iso')iso(!el.classList.contains('iso'))};
+ const o={nayta,iso,alas,el,tuhoa(){n++;iso(false);v?.destroy()}};panot.push(o);return o}
+const nakyviin=(el,f)=>{const o=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){o.disconnect();f()}},{rootMargin:'500px'});o.observe(el);tarkkailijat.push(o)};
+
+// ---- Osiot
+const TOISTO='<span class="p"><svg viewBox="0 0 20 20"><path d="M4 2.5v15l13-7.5z"/></svg></span>';let omat=[];
+const videoK=(id,nimi,k)=>typeof id==='object'?`<button class="video oma" data-oma="${omat.push(id)-1}" aria-label="Toista: ${h(nimi)}">${img(k,'(max-width:900px) 92vw,600px','','loading="lazy"')}${TOISTO}<b>${h(nimi)}</b></button>`:`<a class="video" data-yt="${h(id)}" href="https://www.youtube.com/watch?v=${h(id)}" target="_blank" rel="noopener">${img(k,'(max-width:900px) 92vw,600px','','loading="lazy"')}<span class="p"><svg viewBox="0 0 20 20"><path d="M4 2.5v15l13-7.5z"/></svg></span><b>${h(nimi)}</b></a>`;
+const galleria=(l,id='')=>`<div class="kuvat${[5,7].includes(l.length)?'':' tasa'+(l.length%2?' pariton':'')}" style="--c:${l.length<4?l.length:l.length%3?4:3}" ${id}>${l.map((n,i)=>`<button data-i="${i}" aria-label="Avaa ilmakuva ${i+1} / ${l.length}">${img(n,i===0||i>4?'(max-width:640px) 92vw,600px':'(max-width:640px) 46vw,300px','','loading="lazy"')}</button>`).join('')}</div>`;
+// Osio näytetään vain, jos siihen on aineistoa.
+const on360=()=>D.kerrat.some(k=>k.drone360)||!!(D.lisa360||[]).length||!!D.sisatilat?.pisteet.length;
+const videot=(k,ing='')=>{const l=[[k.video,'Dronevideo'],[k.fpv,'FPV-video'],[k.kierros,'360-kierros sisätiloissa']].filter(v=>v[0]);return l.length?`<section class="osio alt" id="videot"><div class="k"><h2>${l.length>1?'Videot':'Video'}</h2>${ing}<div class="videot">${l.map((v,i)=>videoK(v[0],v[1],k.kuvat[i*2+1]||k.kansi)).join('')}</div></div></section>`:''};
+const NV='<svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg>',NO='<svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6"/></svg>';
+const osio360=ing=>`<section class="musta" id="ilmasta"><div class="k ot3"><div><h2>360-aikajana</h2><p class="ing">${ing}</p></div><div class="kerr til" role="group" aria-label="Kuvauspaikka"><button data-t="ilma">Ilmasta</button><button data-t="sisa">Sisältä</button></div></div><div class="kehys3" id="k3"><div class="kartta" hidden><div class="kerr" id="kerr" role="group" aria-label="Kerros"></div><div class="pohja"></div></div><div class="pano" id="aikap"><div class="paik"><b id="pnimi"></b><span id="ppvm" role="status"></span></div><div class="aika"><button class="paa vertaa">Vertaa muihin päiviin</button><button class="pyo toista" aria-label="Toista aikajana" aria-pressed="false"><svg class="a" viewBox="0 0 20 20"><path d="M6 4v12l10-6z" fill="currentColor"/></svg><svg class="b" viewBox="0 0 20 20"><path d="M7 4v12M13 4v12"/></svg></button><div class="liuku"></div></div></div></div><p class="k huom3" hidden></p></section>`;
+// Paikka (drone tai sisätilan piste) ja päivä valitaan erikseen. Kun toinen vaihtuu, toinen pysyy.
+function aikajana(ker,alkuPvm,rauha){const el=$('#aikap');if(!el)return;el.classList.toggle('rauha',!!rauha);$('.vertaa',el).onclick=()=>el.classList.remove('rauha');const S=D.sisatilat,O=$('#ilmasta'),ilma={nimi:'Ilmakuva',alku:0,pitch:.12,ajat:ker.map(k=>({pvm:k.pvm,koot:k.drone360}))};
+ const sisa=S?S.pisteet.map(p=>({...p,pitch:0,ajat:S.kerrat.map(v=>({pvm:v,...p.ajat[v]}))})):[];$('.til').hidden=!sisa.length||!ilma.ajat.length;
+ let P=ilma.ajat.length?ilma:sisa[0],K=P.kerros||S?.kerrokset[0].id,A=P.ajat.find(a=>a.pvm===alkuPvm&&a.koot)||P.ajat.filter(a=>a.koot).at(-1),ed=sisa[0],t=0,od;
+ const kuvatut=()=>P.ajat.filter(a=>a.koot),lahin=(l,v)=>l.reduce((x,y)=>Math.abs(new Date(y.pvm)-new Date(v))<Math.abs(new Date(x.pvm)-new Date(v))?y:x);
+ const keila=y=>{const e=$('#suunta');if(e)e.style.transform=`rotate(${y}rad)`};
+ const p=Pano(el,{esi:JUURI+(A.koot.esi||A.koot[2048]),pyori:true,katse:keila});
+ const seis=()=>{clearTimeout(t);t=0;const b=$('.toista',el);b.setAttribute('aria-pressed',false);b.setAttribute('aria-label','Toista aikajana')};
+ const piirra=()=>{const l=kuvatut(),i=l.indexOf(A),L=$('.liuku',el),pitka=P.ajat.length>8;
+  $$('.til button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.t==='ilma')===(P===ilma)));$('.kartta').hidden=P===ilma;$('#k3').classList.toggle('sis',P!==ilma);$('.huom3').hidden=P===ilma||!S.huom;$('.huom3').textContent=S?.huom||'';
+  $('#pnimi').textContent=P.nimi;$('#ppvm').textContent=pvm(A.pvm);$('.toista',el).disabled=l.length<2;
+  if(pitka){if(!$('input',L)){L.className='liuku pitka';L.innerHTML=`<button data-d="-1" aria-label="Edellinen päivä">${NV}</button><b></b><input class="sli" type="range" min="0" aria-label="Kuvauspäivä"><button data-d="1" aria-label="Seuraava päivä">${NO}</button>`;$('input',L).oninput=e=>{seis();paiva(kuvatut()[+e.target.value])}}
+   const s=$('input',L);s.max=l.length-1;s.value=i;s.setAttribute('aria-valuetext',pvm(A.pvm));$('b',L).textContent=pvm(A.pvm);$('[data-d="-1"]',L).disabled=i<=0;$('[data-d="1"]',L).disabled=i>=l.length-1}
+  else{L.className='liuku';L.innerHTML=P.ajat.map((a,j)=>`<button data-i="${j}" aria-pressed="${a===A}" ${a.koot?'':'disabled title="Ei kuvattu tästä paikasta"'}>${pvm(a.pvm,0)}</button>`).join('');const b=$('[aria-pressed=true]',L);if(b)L.scrollTo({left:b.offsetLeft-L.clientWidth/2+b.clientWidth/2})}
+  if(P!==ilma){const f=S.kerrokset.find(x=>x.id===K);$('#kerr').innerHTML=S.kerrokset.map(x=>`<button data-k="${h(x.id)}" aria-pressed="${x.id===K}">${h(x.nimi)}</button>`).join('');const o=$('.pohja');o.style.aspectRatio=f.suhde;
+   o.innerHTML=`<img src="${h(JUURI+f.kuva)}" alt="Pohjakuva, ${h(f.nimi)}">`+(P.kerros===K?`<span class="keila" style="left:${+P.x}%;top:${+P.y}%"><svg id="suunta" viewBox="-60 -60 120 120"><path d="M0 0-34-49A60 60 0 0 1 34-49Z"/></svg></span>`:'')+sisa.filter(x=>x.kerros===K).map(x=>{const on=x.ajat.some(a=>a.pvm===A.pvm&&a.koot);return`<button data-p="${h(x.id)}" class="${on?'':'ei'}" style="left:${+x.x}%;top:${+x.y}%" aria-label="${h(x.nimi)}${on?'':', ei kuvaa '+pvm(A.pvm)}" title="${h(x.nimi)}" aria-pressed="${x===P}"><i></i></button>`}).join('')}};
+ const lahelta=()=>{const l=kuvatut(),i=l.indexOf(A);for(const a of[l[i-1],l[i+1]])if(a)for(const u of a.koot.tiilet?[...'fblrud'].map(f=>`${a.koot.tiilet}/0/${f}/0/0.jpg`):[a.koot[2048]])new Image().src=JUURI+u};
+ const kuvaan=(o,viive=0)=>{clearTimeout(od);od=setTimeout(async()=>{await p.nayta(A.koot,{suunta:A.suunta||0,...o});lahelta()},viive)};
+ const paiva=a=>{if(!a||a===A)return;A=a;piirra();kuvaan({ms:P.ajat.length>8?450:900},P.ajat.length>8?90:0)};
+ const paikka=x=>{const v=A.pvm;P=x;if(x!==ilma){ed=x;K=x.kerros}A=lahin(kuvatut(),v);piirra();if(A.pvm!==v&&x!==ilma)$('#ppvm').textContent=pvm(A.pvm)+' (lähin kuvattu päivä)';kuvaan({ms:600,yaw:x.alku*Math.PI/180,pitch:x.pitch})};
+ O.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+  if(x.t==='ilma'||x.t==='sisa'){seis();const u=x.t==='ilma'?ilma:ed;if(u!==P)paikka(u)}else if(x.k){K=x.k;piirra()}else if(x.p){seis();const u=sisa.find(s=>s.id===x.p);if(u!==P)paikka(u)}else if(x.i){seis();paiva(P.ajat[x.i])}else if(x.d){seis();const l=kuvatut();paiva(l[l.indexOf(A)+ +x.d])}});
+ const askel=()=>{const l=kuvatut();paiva(l[(l.indexOf(A)+1)%l.length]);t=setTimeout(askel,3200)};
+ $('.toista',el).onclick=e=>{if(t)return seis();e.currentTarget.setAttribute('aria-pressed',true);e.currentTarget.setAttribute('aria-label','Pysäytä');askel()};
+ piirra();nakyviin(el,()=>kuvaan({yaw:(A.koot.alku||0)*Math.PI/180,pitch:P.pitch}));p.seis=()=>{seis();clearTimeout(od)};if(tila360){const x=tila360;tila360=null;if(x==='sisa'&&ed)paikka(ed)}}
+let tila360=null;
+// Oma videosoitin. Tiedosto kulkee paloittain palvelimen kautta, joten kelaus ei odota koko latausta.
+function soita(b){const v=omat[+b.dataset.oma],nimi=$('b',b).textContent,el=document.createElement('div');el.className='video soi';el.setAttribute('role','group');el.setAttribute('aria-label',nimi);
+ const I=p=>`<svg viewBox="0 0 20 20">${p}</svg>`,PLAY=I('<path d="M5 3v14l12-7z" fill="currentColor" stroke="none"/>'),STOP=I('<path d="M6 3v14M14 3v14" stroke-width="3"/>'),AANI=I('<path d="M3 8v4h3l4 3V5L6 8z" fill="currentColor"/><path d="M13 7a4 4 0 0 1 0 6"/>'),MYKKA=I('<path d="M3 8v4h3l4 3V5L6 8z" fill="currentColor"/><path d="m13 8 4 4m0-4-4 4"/>'),KOKO=I('<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/>');
+ el.innerHTML=`<video playsinline preload="auto"></video><div class="viesti" role="status"></div><div class="oh"><input class="sli" type="range" min="0" max="1000" value="0" aria-label="Kohta videossa"><button data-s="t" aria-label="Pysäytä">${STOP}</button><span class="aikat">0:00</span>${v.kevyt?'<button class="laatu" data-s="l"></button>':'<span></span>'}<button data-s="m" aria-label="Mykistä">${AANI}</button><button data-s="k" aria-label="Koko näyttö">${KOKO}</button></div>`;
+ b.replaceWith(el);const V=$('video',el),S=$('.sli',el),M=$('.viesti',el),y=navigator.connection;let kevyt=!!v.kevyt&&(y?.saveData||(y?.downlink||9)<5||innerWidth<700),t=0,ved=false;
+ const min=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),n=k=>$(`[data-s="${k}"]`,el);
+ const esiin=()=>{el.classList.remove('piilo');clearTimeout(t);t=setTimeout(()=>{if(!V.paused&&!ved&&!$('.oh',el).matches(':focus-within'))el.classList.add('piilo')},2600)};
+ const lataa=()=>{const k=V.currentTime||0,jatka=!V.src||!V.paused;V.src=JUURI+(kevyt?v.kevyt:v.mp4);if(k)V.addEventListener('loadedmetadata',()=>V.currentTime=k,{once:true});const l=n('l');if(l){l.textContent=kevyt?'Kevyt':'Tarkka';l.setAttribute('aria-label','Kuvanlaatu: '+(kevyt?'kevyt, vaihda tarkkaan':'tarkka, vaihda kevyeen'))}if(jatka)V.play().catch(()=>{});esiin()};
+ const vaihda=()=>V.paused?V.play().catch(()=>{}):V.pause();
+ V.ontimeupdate=()=>{if(!V.duration)return;if(!ved)S.value=V.currentTime/V.duration*1000;$('.aikat',el).textContent=min(V.currentTime)+' / '+min(V.duration);S.setAttribute('aria-valuetext',min(V.currentTime))};
+ V.onplay=()=>{$$('video').forEach(x=>x!==V&&!x.loop&&x.pause());n('t').innerHTML=STOP;n('t').setAttribute('aria-label','Pysäytä');esiin()};V.onpause=()=>{n('t').innerHTML=PLAY;n('t').setAttribute('aria-label','Toista');esiin()};
+ V.onwaiting=()=>M.textContent='Ladataan…';V.onplaying=V.oncanplay=()=>M.textContent='';V.onerror=()=>{if(V.getAttribute('src'))M.textContent='Videota ei voitu toistaa. Yritä hetken kuluttua uudelleen.'};
+ S.oninput=()=>{ved=true;if(V.duration)$('.aikat',el).textContent=min(S.value/1000*V.duration)+' / '+min(V.duration)};S.onchange=()=>{ved=false;if(V.duration)V.currentTime=S.value/1000*V.duration;esiin()};
+ el.onpointermove=e=>e.pointerType==='mouse'&&esiin();el.onfocusin=esiin;
+ el.onclick=e=>{const s=e.target.closest('[data-s]')?.dataset.s;if(!s){if(e.target.closest('.oh'))return;if(el.classList.contains('piilo'))return esiin();return vaihda()}
+  if(s==='t')vaihda();if(s==='m'){V.muted=!V.muted;n('m').innerHTML=V.muted?MYKKA:AANI;n('m').setAttribute('aria-label',V.muted?'Palauta ääni':'Mykistä')}if(s==='l'){kevyt=!kevyt;lataa()}
+  if(s==='k'){if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});else V.webkitEnterFullscreen?.()}};
+ lataa();n('t').focus({preventScroll:true})}
+// Avauskuvan päällä pyörivä äänetön video. Kuva jää näkyviin, jos yhteys on hidas tai video ei käynnisty.
+function avausvideo(){const v=D.projekti.avausvideo,H=$('.hero.c'),y=navigator.connection;if(!v||!H||HILJAA||y?.saveData||/2g|3g/.test(y?.effectiveType||''))return;
+ const alkaa=()=>setTimeout(()=>{if(!H.isConnected)return;const V=document.createElement('video');Object.assign(V,{muted:true,loop:true,playsInline:true,preload:'auto'});V.setAttribute('muted','');V.setAttribute('playsinline','');V.setAttribute('aria-hidden','true');V.src=JUURI+v;V.onerror=()=>V.remove();let omaSeis=false;
+  V.addEventListener('canplaythrough',()=>{if(!H.isConnected)return;V.play().then(()=>{V.classList.add('on');const b=document.createElement('button'),nayta=()=>{b.innerHTML=omaSeis?'<svg viewBox="0 0 20 20"><path d="M6 4v12l10-6z" fill="currentColor"/></svg>':'<svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12"/></svg>';b.setAttribute('aria-label',omaSeis?'Käynnistä taustavideo':'Pysäytä taustavideo')};b.className='pyo seis';nayta();b.onclick=()=>{omaSeis=!omaSeis;omaSeis?V.pause():V.play().catch(()=>{});nayta()};H.append(b);
+    const o=new IntersectionObserver(e=>{if(omaSeis)return;e.at(-1).isIntersecting?V.play().catch(()=>{}):V.pause()});o.observe(H);tarkkailijat.push(o)}).catch(()=>V.remove())},{once:true});
+  $('img',H).after(V);V.load()},600);
+ document.readyState==='complete'?alkaa():addEventListener('load',alkaa,{once:true})}
+function kuuntele(l){$$('.video.oma').forEach(b=>b.onclick=()=>soita(b));const g=$('.kuvat');if(g)g.onclick=e=>{const b=e.target.closest('button');if(b)avaaIso(l,+b.dataset.i,b)};
+ if(YT_UPOTUS)$$('a.video').forEach(a=>a.onclick=e=>{e.preventDefault();const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(a.dataset.yt)+'?autoplay=1&rel=0';f.allow='autoplay;fullscreen;gyroscope;accelerometer';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title=$('b',a).textContent;const d=document.createElement('div');d.className='video';d.append(f);a.replaceWith(d)})}
+
+// Pitkä projekti: kaikki kuvauskerrat mahtuvat kerralla näkyviin, ja aikaa selataan liukusäätimellä.
+function pitkaJana(K,vaih,mx){const vuo=[];for(const k of K){const v=vuo[vuo.length-1];v&&v[0]===k.vuosi?v[1]++:vuo.push([k.vuosi,1])}
+ const raj=(l,c)=>`<div class="rajat ${c}">${l.map(v=>`<span style="--f:${v[1]}" title="${h(v[0])}">${v[1]/K.length<.07?'':h(v[0])}</span>`).join('')}</div>`;
+ return `<div class="jana2"><div class="tiivis" aria-hidden="true">${K.map(k=>`<i style="--v:${k.valmius/mx}"></i>`).join('')}</div><input class="sli" id="vsl" type="range" min="0" max="${K.length-1}" step="1" aria-label="Kuvausviikko">${raj(vuo,'v')}${raj(vaih,'')}</div>`}
+
+function koti(){const K=D.kerrat,U=K[K.length-1],P=D.projekti,ker=[...K.filter(k=>k.drone360),...(D.lisa360||[])].sort((a,b)=>a.pvm<b.pvm?-1:1),U3=ker[ker.length-1],vaih=[];for(const k of K){const v=vaih[vaih.length-1];v&&v[0]===k.vaihe?v[1]++:vaih.push([k.vaihe,1])}
+ const mx=Math.max(...K.map(k=>k.valmius));
+ $('#m').innerHTML=`<header class="hero c" id="koti">${img(U.kansi,'(max-width:820px) 210vw,100vw','Työmaa ilmasta kuvattuna','fetchpriority="high"')}<h1>${h(P.nimi)}</h1><p class="al">Rakennusprojektin dokumentointi</p><dl class="tb"><div><dt>Uusin</dt><dd>Viikko ${U.viikko}</dd></div><div><dt>Vaihe</dt><dd>${h(U.vaihe)}</dd></div><div><dt>Valmiina</dt><dd>${U.valmius} %</dd></div>${U.pvm?`<div><dt>Kuvattu</dt><dd>${pvm(U.pvm)}</dd></div>`:''}</dl><div class="lk"><a class="paa" href="#${h(U.id)}">Avaa viikko ${U.viikko}</a></div></header>
+<section class="osio" id="kuvat"><div class="k"><h2>Uusin dokumentointi</h2><p class="ing">${U.pvm?`Kuvattu ${pvm(U.pvm)}, viikko ${U.viikko}.`:`Viikko ${U.viikko}.`} ${U.kuvat.length?'Avaa kuva isoksi napauttamalla.':''}</p>${U.kuvat.length?galleria(U.kuvat):''}</div></section>
+${on360()?osio360(ker.length>1||D.sisatilat?'Valitse '+(ker.length&&D.sisatilat?'paikka ja ':'')+'päivä. Katselusuunta pysyy samana, kun päivä vaihtuu, joten näet heti, mikä on muuttunut.':'Vedä kuvaa ja katso ympärillesi. Päiviä voi vertailla, kun kuvauskertoja on useampi.'):''}
+${videot(U,`<p class="ing">Kuvattu viikolla ${U.viikko}.</p>`)}
+<section class="osio" id="eteneminen"><div class="k"><h2>Työmaan eteneminen</h2><p class="ing">Valitse viikko ja katso, missä vaiheessa työmaa silloin oli.</p><a class="toi" href="#viikot" style="margin-top:10px">Kaikki viikot ${N}</a>
+<div class="viikot"><div class="lavak"><a class="lava" id="lava"><span class="s"><span><b></b><small></small></span><span class="paa">Avaa viikko</span></span></a><div class="lnap"><button class="pyo" id="led" aria-label="Edellinen viikko"><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg></button><button class="pyo" id="lse" aria-label="Seuraava viikko"><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6"/></svg></button></div></div>
+${K.length>14?pitkaJana(K,vaih,mx):`<div class="pylvaat" style="--n:${K.length}" role="group" aria-label="Valmiusaste viikoittain">${K.map(k=>`<button class="pyl" data-id="${h(k.id)}" aria-label="Viikko ${k.viikko}, valmiina ${k.valmius} %"><span>${k.valmius}<small> %</small></span><i style="--v:${k.valmius/mx}"></i><em>vko ${k.viikko}</em></button>`).join('')}<div class="vaiheet">${vaih.map(v=>`<span style="grid-column:span ${v[1]}">${h(v[0])}</span>`).join('')}</div></div>`}</div></div></section>
+<section class="osio" style="padding-bottom:0"><div class="k tl"><div><h2>Tiedostot</h2><p class="ing">Selaa kansioita ja lataa alkuperäiset kuvat koneellesi.</p></div><a class="paa" href="#tiedostot">Avaa tiedostot</a></div></section>
+<section class="osio" id="projekti"><div class="k tie"><div><h2>Projektista</h2><p class="ing">${h(P.kuvaus)}</p></div><dl>${P.tiedot.map(t=>`<div><dt>${h(t[0])}</dt><dd>${h(t[1])}</dd></div>`).join('')}<div><dt>Päivitetty</dt><dd>${pvm(U.pvm)}</dd></div></dl></div></section>`;
+ let vk=U;const valitse=k=>{vk=k;const L=$('#lava'),i=K.indexOf(k),x=new Image();x.alt='';x.sizes='(max-width:640px) 150vw,1200px';x.srcset=ss(k.kansi);x.src=kuva(k.kansi,1200);x.onload=()=>{if(vk!==k)return;L.prepend(x);const vanhat=$$('img',L).slice(1);vanhat.forEach(o=>L.insertBefore(o,x));requestAnimationFrame(()=>requestAnimationFrame(()=>x.classList.add('on')));setTimeout(()=>vanhat.forEach(o=>o.remove()),650)};
+  $('b',L).textContent='Viikko '+k.viikko;$('small',L).textContent=[k.vaihe,k.pvm&&pvm(k.pvm),K.length>14&&k.valmius+' %'].filter(Boolean).join(', ');L.href='#'+k.id;$('#led').disabled=i<=0;$('#lse').disabled=i>=K.length-1;
+  $$('.pyl').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===k.id));$$('.tiivis i').forEach((b,j)=>b.classList.toggle('on',j===i));const s=$('#vsl');if(s){s.value=i;s.setAttribute('aria-valuetext',`Viikko ${k.viikko}/${k.vuosi}, ${k.vaihe}, ${k.valmius} %`)}};
+ const p=$('.pylvaat');if(p){p.onclick=e=>{const b=e.target.closest('.pyl');if(b)valitse(K.find(k=>k.id===b.dataset.id))}}
+ const s=$('#vsl');if(s){s.oninput=()=>valitse(K[+s.value]);const T=$('.tiivis'),osuma=e=>{const r=T.getBoundingClientRect(),i=Math.max(0,Math.min(K.length-1,Math.floor((e.clientX-r.left)/r.width*K.length)));if(K[i]!==vk)valitse(K[i])};T.onpointerdown=e=>{T.setPointerCapture(e.pointerId);osuma(e)};T.onpointermove=e=>{if(e.buttons)osuma(e)}}
+ $('#led').onclick=()=>valitse(K[K.indexOf(vk)-1]);$('#lse').onclick=()=>valitse(K[K.indexOf(vk)+1]);
+ valitse(U);if(p)p.scrollLeft=1e6;avausvideo();aikajana(ker,U3?.pvm);kuuntele(U.kuvat)}
+
+function viikko(k){const K=D.kerrat,i=K.indexOf(k),ed=K[i-1],se=K[i+1],ker=[...K.filter(x=>x.drone360),...(D.lisa360||[])].sort((a,b)=>a.pvm<b.pvm?-1:1);
+ $('#m').innerHTML=`<header class="k vp"><div class="vr"><a class="toi" href="#viikot"><svg viewBox="0 0 14 14"><path d="M9 2 4 7l5 5"/></svg> Kaikki viikot</a><button class="pyo" id="ed" ${ed?'':'disabled'} aria-label="Edellinen viikko"><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg></button><button class="pyo" id="se" ${se?'':'disabled'} aria-label="Seuraava viikko"><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6"/></svg></button></div><h1>Viikko ${k.viikko}</h1><dl class="fak"><div><dt>Valmiina</dt><dd>${k.valmius} %</dd></div><div><dt>Vaihe</dt><dd>${h(k.vaihe)}</dd></div>${k.pvm?`<div><dt>Kuvattu</dt><dd>${pvm(k.pvm)}</dd></div>`:''}${k.saa?`<div><dt>Sää</dt><dd>${h(k.saa)}</dd></div>`:''}</dl><img class="vk" src="${h(kuva(k.kansi,2048))}" srcset="${h(ss(k.kansi))}" sizes="(max-width:1240px) 100vw,1200px" alt="Työmaa viikolla ${k.viikko}"></header>
+${k.kuvat.length?`<section class="osio" id="kuvat"><div class="k"><h2>Ilmakuvat</h2>${galleria(k.kuvat)}</div></section>`:''}
+${k.drone360?osio360('Kuvattu '+pvm(k.pvm)+'. Vedä kuvaa ja lähennä yksityiskohtiin.'):''}
+${videot(k)}
+<section class="k" style="padding-top:clamp(48px,6vw,80px);padding-bottom:clamp(64px,8vw,110px)"><div class="edse">${[ed,se].filter(Boolean).map(x=>`<a href="#${h(x.id)}">${img(x.kansi,'(max-width:900px) 100vw,600px','','loading="lazy"')}<div>${x===ed?'Edellinen':'Seuraava'}<b>Viikko ${x.viikko}</b></div></a>`).join('')}</div></section>`;
+ $('#ed').onclick=()=>location.hash=ed.id;$('#se').onclick=()=>location.hash=se.id;if(k.drone360)aikajana(ker,k.pvm,true);kuuntele(k.kuvat)}
+
+// ---- Viikot: kaikki kuvauskerrat uusimmasta vanhimpaan. Rajaus ja vierityskohta säilyvät, kun viikolta palataan.
+let vTila={vaihe:'',y:0};
+function viikot(palataan){const K=[...D.kerrat].reverse(),vaiheet=[...new Set(D.kerrat.map(k=>k.vaihe))];if(!palataan||!vaiheet.includes(vTila.vaihe))vTila={vaihe:'',y:palataan?vTila.y:0};
+ const vuosi=k=>k.vuosi||(k.pvm||'').slice(0,4),monta=new Set(K.map(vuosi)).size>1;
+ $('#m').innerHTML=`<div class="k vp" style="padding-bottom:clamp(64px,8vw,110px);min-height:76vh"><h1 style="margin-top:0;font-size:clamp(40px,6vw,76px)">Viikot</h1><div class="vsuo" role="group" aria-label="Rajaa vaiheen mukaan">${['',...vaiheet].map(v=>`<button data-v="${h(v)}">${h(v||'Kaikki')}</button>`).join('')}</div><div id="vsis"></div></div>`;
+ const piirra=()=>{$$('.vsuo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===vTila.vaihe));const l=K.filter(k=>!vTila.vaihe||k.vaihe===vTila.vaihe);
+  $('#vsis').innerHTML=[...new Set(l.map(vuosi))].map(y=>(monta?`<h2 class="vvuosi">${h(y)}</h2>`:'')+`<ul class="vli">${l.filter(k=>vuosi(k)===y).map(k=>`<li><a href="#${h(k.id)}">${img(k.kansi,'(max-width:640px) 104px,360px','','loading="lazy"')}<span class="r"><b>Viikko ${k.viikko}</b><em>${k.valmius} %</em><small>${[k.pvm&&pvm(k.pvm),h(k.vaihe)].filter(Boolean).join(', ')}</small></span></a></li>`).join('')}</ul>`).join('')};
+ $('.vsuo').onclick=e=>{const b=e.target.closest('button');if(b){vTila.vaihe=b.dataset.v;piirra()}};$('#vsis').onclick=e=>{if(e.target.closest('a'))vTila.y=scrollY};piirra()}
+
+// ---- Tiedostot
+const mt=b=>b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' Gt':b<1e6?Math.round(b/1e3)+' kt':(b/1e6).toFixed(1).replace('.',',')+' Mt',kpl=n=>n+(n===1?' tiedosto':' tiedostoa');
+const LAT='<svg viewBox="0 0 20 20"><path d="M10 3v9M6 8.5l4 4 4-4M4 16.5h12"/></svg>';
+function tiedostot(kid){const T=D.tiedostot,K=T.kansiot,nyt=K.find(k=>k.id===kid),valitut=new Set;let lista=[];
+ const alla=id=>T.tiedostot.filter(f=>{let k=K.find(x=>x.id===f.kansio);while(k){if(k.id===id)return true;k=K.find(x=>x.id===k.yla)}return false});
+ const pol=[];for(let k=nyt;k;k=K.find(x=>x.id===k.yla))pol.unshift(k);
+ $('#m').innerHTML=`<div class="k vp" style="padding-bottom:clamp(64px,8vw,110px);min-height:76vh"><h1 style="margin-top:0;font-size:clamp(40px,6vw,76px)">Tiedostot</h1><div class="tyo"><nav class="polku" aria-label="Kansiopolku" style="position:static;height:auto;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;flex:1 1 260px">${nyt?'<a href="#tiedostot">Kaikki kansiot</a>':'<span>Kaikki kansiot</span>'}${pol.map(k=>N+(k===nyt?`<span aria-current="page">${h(k.nimi)}</span>`:`<a href="#tiedostot-${h(k.id)}">${h(k.nimi)}</a>`)).join('')}</nav><input class="haku" id="haku" type="search" placeholder="Hae tiedostoa" aria-label="Hae tiedostoa" autocomplete="off"></div><div id="sis"></div><div class="palkki" id="palkki" hidden><span id="mon" role="status"></span><button id="tyhj">Tyhjennä</button><button class="paa" id="latv">Lataa</button></div><p class="ilmo" id="ilmo" role="status"></p></div>`;
+ const lataa=l=>{const tavut=l.reduce((a,f)=>a+f.koko,0),viesti=t=>$('#ilmo').textContent=t;if(!l.length)return;
+  if(!LATAUS)return viesti(`Mallissa lataus ei ole käytössä. Valmiilla sivulla ${l.length===1?l[0].nimi:'yksi zip-paketti, '+kpl(l.length)+','} latautuisi nyt (${mt(tavut)}).`);
+  if(l.length===1){const a=document.createElement('a');a.href=LATAUS+l[0].lataus.split('/').map(encodeURIComponent).join('/')+'?lataa';a.download='';document.body.append(a);a.click();a.remove();return viesti('Lataus alkaa: '+l[0].nimi+', '+mt(tavut)+'.')}
+  if(tavut>1e9||l.length>500)return viesti(`Valitsit ${mt(tavut)}. Kerralla voi ladata enintään 1 Gt ja 500 tiedostoa, joten valitse vähemmän tai lataa isot videot yksitellen.`);
+  const f=document.createElement('form');f.method='post';f.action=LATAUS+'zip';f.hidden=true;f.innerHTML='<input name="tiedostot">';f.firstChild.value=JSON.stringify(l.map(x=>x.lataus));document.body.append(f);f.submit();f.remove();viesti('Lataus alkaa: '+kpl(l.length)+' zip-paketissa, '+mt(tavut)+'.')};
+ const palkki=()=>{const l=[...valitut];$('#palkki').hidden=!l.length;$('#mon').textContent=kpl(l.length)+', '+mt(l.reduce((a,f)=>a+f.koko,0));const a=$('#kaikki');if(a){a.checked=lista.length>0&&lista.every(f=>valitut.has(f));a.indeterminate=!a.checked&&lista.some(f=>valitut.has(f))}};
+ const piirra=()=>{const q=$('#haku').value.trim().toLowerCase(),ali=q?[]:K.filter(k=>k.yla===(nyt?.id||''));
+  lista=q?(nyt?alla(nyt.id):T.tiedostot).filter(f=>(f.nimi+' '+(K.find(k=>k.id===f.kansio)?.nimi||'')).toLowerCase().includes(q)):T.tiedostot.filter(f=>f.kansio===nyt?.id);
+  $('#sis').innerHTML=(ali.length?`<div class="kansiot">${ali.map(k=>{const l=alla(k.id);return `<a href="#tiedostot-${h(k.id)}"><svg viewBox="0 0 34 34"><path d="M3 8.500a3 3 0 0 1 3-3h7l3.500 3.500H28a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/></svg><span><b>${h(k.nimi)}</b><small>${kpl(l.length)}, ${mt(l.reduce((a,f)=>a+f.koko,0))}</small></span></a>`}).join('')}</div>`:'')
+  +(lista.length?`<div class="kaikki"><label><input type="checkbox" id="kaikki">Valitse kaikki</label><button class="toi" id="latk">${LAT} Lataa ${q?'hakutulokset':'koko kansio'}</button></div><ul class="rivit">${lista.map((f,i)=>`<li><label><input type="checkbox" data-i="${i}" ${valitut.has(f)?'checked':''} aria-label="Valitse ${h(f.nimi)}"></label><button class="e" data-e="${i}" tabindex="-1" aria-hidden="true"><img src="${h(JUURI+f.esi)}" alt="" loading="lazy"></button><button class="n" data-e="${i}">${h(f.nimi)}<small>${[f.pvm&&pvm(f.pvm),mt(f.koko)].filter(Boolean).join(', ')}</small></button><small>${f.pvm?pvm(f.pvm):''}</small><small>${mt(f.koko)}</small><button class="lat" data-l="${i}" aria-label="Lataa ${h(f.nimi)}">${LAT}</button></li>`).join('')}</ul>`:q?'<p class="tyhja">Haulla ei löytynyt tiedostoja.</p>':ali.length?'':'<p class="tyhja">Kansio on tyhjä.</p>');palkki()};
+ $('#haku').oninput=piirra;
+ $('#sis').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='latk')lataa(lista);else if(b.dataset.l)lataa([lista[b.dataset.l]]);else if(b.dataset.e){const f=lista[b.dataset.e],ku=lista.filter(x=>x.polku);f.polku?avaaIso(ku.map(x=>({src:JUURI+x.polku,nimi:x.nimi})),ku.indexOf(f),b):lataa([f])}};
+ $('#sis').onchange=e=>{const x=e.target;if(x.id==='kaikki'){lista.forEach(f=>x.checked?valitut.add(f):valitut.delete(f));$$('.rivit input').forEach(i=>i.checked=x.checked)}else{const f=lista[x.dataset.i];x.checked?valitut.add(f):valitut.delete(f)}palkki()};
+ $('#tyhj').onclick=()=>{valitut.clear();piirra()};$('#latv').onclick=()=>lataa([...valitut]);piirra()}
+
+// ---- Kuva suurena
+const iso=$('#iso'),rul=$('#rulla');let palaa;
+const kohta=()=>Math.round(rul.scrollLeft/rul.clientWidth);
+const laske=()=>{const i=kohta(),n=rul.children.length;$('#lask').textContent=(i+1)+' / '+n;$('.ed',iso).disabled=i<=0;$('.se',iso).disabled=i>=n-1};
+const siirry=(i,b='smooth')=>rul.scrollTo({left:i*rul.clientWidth,behavior:HILJAA?'auto':b});
+function avaaIso(l,i,b){palaa=b;rul.innerHTML=l.map((n,j)=>`<div><img src="${h(n.src||kuva(n,2048))}" alt="${h(n.nimi||'Ilmakuva '+(j+1))}" ${Math.abs(j-i)>1?'loading="lazy"':''}></div>`).join('');iso.showModal();document.documentElement.style.overflow='hidden';siirry(i,'instant');laske();rul.focus({preventScroll:true})}
+rul.onscroll=laske;$('.sul',iso).onclick=()=>iso.close();$('.ed',iso).onclick=()=>siirry(kohta()-1);$('.se',iso).onclick=()=>siirry(kohta()+1);
+iso.onclose=()=>{document.documentElement.style.overflow='';palaa?.focus({preventScroll:true})};
+rul.onclick=e=>{if(e.target.tagName!=='IMG')iso.close()};
+addEventListener('keydown',e=>{if(iso.open){if(e.key==='ArrowRight'){e.preventDefault();siirry(kohta()+1)}if(e.key==='ArrowLeft'){e.preventDefault();siirry(kohta()-1)}}else if(e.key==='Escape')panot.forEach(p=>p.el.classList.contains('iso')&&p.iso(false))},true);
+
+// ---- Näkymän vaihto
+let nyk;
+function reitti(){const id=location.hash.slice(1),k=D.kerrat.find(x=>x.id===id),tk=/^tiedostot(-|$)/.test(id),vl=id==='viikot',palataan=D.kerrat.some(x=>x.id===nyk),uusi=k||tk||vl?id:'koti';
+ $('nav a[href="#ilmasta"]').parentElement.hidden=!on360();if(uusi!==nyk){nyk=uusi;omat=[];$$('video').forEach(v=>{v.onerror=null;v.pause();v.removeAttribute('src');v.load()});panot.forEach(p=>{p.seis?.();p.tuhoa()});panot=[];tarkkailijat.forEach(o=>o.disconnect());tarkkailijat=[];if(iso.open)iso.close();k?viikko(k):tk?tiedostot(id.slice(10)):vl?viikot(palataan):koti();document.title=(k?'Viikko '+k.viikko+', ':tk?'Tiedostot, ':vl?'Viikot, ':'')+D.projekti.nimi;if(k||tk||vl||!id)scrollTo({top:vl&&palataan?vTila.y:0,behavior:'instant'})}
+ if(!k&&id)document.getElementById(id)?.scrollIntoView(id==='koti'?{behavior:'instant'}:undefined)}
+document.querySelector('body>nav,nav').onclick=e=>{const a=e.target.closest('a');if(a&&a.hash===location.hash){e.preventDefault();document.getElementById(a.hash.slice(1))?.scrollIntoView()}else if(a&&nyk!=='koti'&&document.getElementById(a.hash.slice(1))){e.preventDefault();document.getElementById(a.hash.slice(1)).scrollIntoView()}};
+// Vain mallissa: keksitty kahden vuoden projekti, 70 kuvauskertaa, samat kuvat kiertävät.
+const viikkoNro=d=>{const t=new Date(d);t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return[Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7),t.getUTCFullYear()]};
+let D0;function kaksiVuotta(d){const V=[['Pohjatyöt',7],['Perustukset',9],['Runko',16],['Vesikatto',9],['Sisätyöt',21],['Viimeistely',8]].flatMap(([v,n])=>Array(n).fill(v)),K=d.kerrat,dr=K.filter(k=>k.drone360);
+ const S=d.sisatilat,m=35,pv=i=>new Date(Date.UTC(2026,5,1)+i*17*864e5).toISOString().slice(0,10),sk=S.kerrat;
+ const sisatilat={...S,huom:S.huom+' Neljä vaihetta toistuu 35 päivälle.',kerrat:[...Array(m).keys()].map(pv),pisteet:S.pisteet.map(p=>({...p,ajat:Object.fromEntries([...Array(m).keys()].map(i=>[pv(i),p.ajat[sk[Math.floor(i/m*sk.length)]]]).filter(x=>x[1]))}))};
+ return{...d,sisatilat,kerrat:V.map((v,i)=>{const t=new Date(Date.UTC(2026,0,12)+Math.floor(i*10.5)*864e5),[n,y]=viikkoNro(t),k=K[i%K.length];return{...k,id:`viikko-${String(n).padStart(2,'0')}-${y}`,viikko:n,vuosi:y,pvm:t.toISOString().slice(0,10),vaihe:v,valmius:Math.round(2+96*(.5-.5*Math.cos(Math.PI*(i+1)/70))),drone360:dr[i%dr.length].drone360}})}}
+// Vain mallissa: projekti alussa, kaksi kuvauskertaa, drone-360 mukana, sisätilojen pisteitä ei vielä ole.
+function alkuvaihe(d){const kerrat=d.kerrat.slice(0,2).map((k,i)=>({...k,kuvat:k.kuvat.slice(0,i?4:3),video:i?k.video:null,kierros:null,drone360:k.drone360||d.kerrat.filter(x=>x.drone360)[i].drone360})),ks=kerrat.map(k=>`${k.vuosi||k.pvm.slice(0,4)}-viikko-${String(k.viikko).padStart(2,'0')}`),T=d.tiedostot;
+ return{...d,kerrat,lisa360:[],sisatilat:null,tiedostot:{kansiot:T.kansiot.filter(k=>ks.some(x=>k.id===x||k.id===x+'-ilmakuvat'||k.id===x+'-360')),tiedostot:ks.flatMap((x,i)=>T.tiedostot.filter(f=>f.kansio===x+'-ilmakuvat')  .slice(0,kerrat[i].kuvat.length).concat(T.tiedostot.filter(f=>f.kansio===x+'-360')))}}}
+const MALLIT={kaksi:['Kokeile 70 kuvauskerran projektia',kaksiVuotta,'#viikot'],alku:['Kokeile projektin alkuvaihetta',alkuvaihe,'#koti']};let mal='';
+for(const id in MALLIT)$('#'+id).onclick=()=>{D0??=D;mal=mal===id?'':id;D=mal?MALLIT[id][1](D0):D0;for(const x in MALLIT)$('#'+x).textContent=x===mal?'Palaa tavalliseen malliin':MALLIT[x][0];nyk=null;const u=MALLIT[id][2];if(location.hash===u)reitti();else location.hash=u};
+fetch(JUURI+'projekti.json',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{D=d;$('#pn').textContent=d.projekti.nimi;if(LATAUS){$('#kaksi').hidden=$('#alku').hidden=true;$('#ulos').hidden=false;$('#mallit').hidden=!d.projekti.malli}reitti();addEventListener('hashchange',reitti)}).catch(e=>{console.error(e);$('#m').innerHTML='<div id="virhe"><h2>Projektia ei voitu avata.</h2><p class="ing" style="margin-inline:auto">Lataa sivu uudelleen.</p></div>'});
+}
+</script>
+
+</body></html>

@@ -10,8 +10,13 @@ const VAARIA_OSOITE = 20;       // sallitut väärät yritykset yhdestä verkko-
 const VAARIA_PROJEKTI = 200;    // ja yhteensä yhteen projektiin
 const TUNNUS = '/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/D';
 // Vain nämä tiedostot voi hakea. Kaikki muu on kiinni.
-const TIEDOSTO = '~^(projekti\.json|pohjat/[a-z0-9_-]+\.(?:png|jpg|svg)|\d{4}-\d\d-\d\d/360/[a-z0-9_-]+\.jpg)$~D';
-const TYYPIT = ['json' => 'application/json; charset=utf-8', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'svg' => 'image/svg+xml'];
+// katselu/ = sivuston omat kevyet versiot, aineisto/ = asiakkaan ladattavat tiedostot.
+const KATSELU = '~^katselu/(?:projekti\.json|(?:kuvat|pano|sisa|pohjat|video)/[A-Za-z0-9_-]+\.(?:jpg|png|svg|mp4)|tiilet/[0-9-]{10}/(?:esi\.jpg|\d/[bdflru]/\d{1,3}/\d{1,3}\.jpg))$~D';
+const AINEISTO = '~^aineisto(?:/[\p{L}\p{N}][\p{L}\p{N} ._()-]{0,120}){1,5}\.(?:jpe?g|png|svg|pdf|mp4|mov|glb|obj|zip)$~Diu';
+const TYYPIT = ['json' => 'application/json; charset=utf-8', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'svg' => 'image/svg+xml', 'mp4' => 'video/mp4', 'mov' => 'video/quicktime', 'pdf' => 'application/pdf'];
+const PALA = 4194304;           // video annetaan enintään 4 Mt:n paloina, jotta Hetznerin yhteydet vapautuvat nopeasti
+const ZIP_KOKO = 1000000000;    // zip-paketin yläraja
+const ZIP_KPL = 500;
 
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Content-Type-Options: nosniff');
@@ -79,59 +84,125 @@ function evaste(string $t, string $arvo, int $loppuu): void {
 // ---- Projektin tiedosto: /a/<projekti>/<polku>
 if (preg_match('~^a/([^/]+)/(.+)$~Ds', $polku, $m)) {
     [, $t, $tiedosto] = $m;
-    if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) lyhyt(405);
+    $tapa = $_SERVER['REQUEST_METHOD'] ?? '';
+    if ($tiedosto === 'zip') {
+        if ($tapa !== 'POST') lyhyt(405);
+        if (!kirjautunut($t)) lyhyt(401);
+        zippaa($t, $_POST['tiedostot'] ?? null);
+    }
+    if (!in_array($tapa, ['GET', 'HEAD'], true)) lyhyt(405);
     if (!kirjautunut($t)) lyhyt(401);
-    if (!preg_match(TIEDOSTO, $tiedosto)) lyhyt(404);
+    if (!preg_match(KATSELU, $tiedosto) && !preg_match(AINEISTO, $tiedosto)) lyhyt(404);
     valita($t, $tiedosto);
 }
 
-function valita(string $t, string $tiedosto): never {
+// Hakee tiedoston Hetzneristä pala kerrallaan. $alku saa vastauksen tilan ja otsikot, $pala sisällön. Levylle ei tallenneta mitään.
+function hae(string $t, string $tiedosto, array $otsikot, callable $alku, callable $pala): array {
     global $a, $kehitys;
-    @set_time_limit(300);
-    while (ob_get_level()) ob_end_clean();
-    $paate = pathinfo($tiedosto, PATHINFO_EXTENSION);
-    $osoite = ($kehitys ? CV_KEHITYS : 'https://' . trim($a['hetzner_osoite'])) . '/' . $t . '/' . $tiedosto;
+    $osoite = ($kehitys ? CV_KEHITYS : 'https://' . trim($a['hetzner_osoite'])) . '/' . implode('/', array_map('rawurlencode', explode('/', $t . '/' . $tiedosto)));
+    $tila = 0;
     // Hetzner sallii rajallisen määrän yhtäaikaisia yhteyksiä, joten ruuhkassa yritetään uudelleen.
     foreach ([0, 400, 1000, 2000] as $tauko) {
         if ($tauko) usleep(($tauko + random_int(0, 300)) * 1000);
-        $alkoi = false; $tila = 0; $pituus = null;
+        $alkoi = false; $tila = 0; $saatu = [];
         $c = curl_init($osoite);
         curl_setopt_array($c, [
             CURLOPT_USERPWD => trim($a['hetzner_tunnus']) . ':' . $a['hetzner_salasana'],
             CURLOPT_HTTPAUTH => CURLAUTH_BASIC,
+            CURLOPT_HTTPHEADER => $otsikot,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_LOW_SPEED_LIMIT => 1, CURLOPT_LOW_SPEED_TIME => 60,
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_PROTOCOLS => $kehitys ? CURLPROTO_HTTP : CURLPROTO_HTTPS,
-            CURLOPT_HEADERFUNCTION => function ($c, $r) use (&$tila, &$pituus) {
-                if (preg_match('~^HTTP/\S+ (\d+)~', $r, $m)) { $tila = (int)$m[1]; $pituus = null; }
-                elseif (preg_match('~^content-length:\s*(\d+)~i', $r, $m)) $pituus = $m[1];
+            CURLOPT_HEADERFUNCTION => function ($c, $r) use (&$tila, &$saatu) {
+                if (preg_match('~^HTTP/\S+ (\d+)~', $r, $m)) { $tila = (int)$m[1]; $saatu = []; }
+                elseif (preg_match('~^(content-length|content-range|etag|last-modified):\s*([\x20-\x7e]+?)\s*$~i', $r, $m)) $saatu[strtolower($m[1])] = $m[2];
                 return strlen($r);
             },
-            // Tiedosto kulkee läpi pala kerrallaan, eikä sitä tallenneta Hostingerin levylle.
-            CURLOPT_WRITEFUNCTION => function ($c, $pala) use (&$alkoi, &$tila, &$pituus, $paate) {
-                if ($tila !== 200) return strlen($pala);
-                if (!$alkoi) {
-                    $alkoi = true;
-                    header('Content-Type: ' . TYYPIT[$paate]);
-                    header('Cache-Control: private, ' . ($paate === 'json' ? 'no-cache' : 'max-age=3600'));
-                    header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox");
-                    if ($pituus !== null) header('Content-Length: ' . $pituus);
-                    header('X-Accel-Buffering: no');
-                    if ($_SERVER['REQUEST_METHOD'] === 'HEAD') return 0;
-                }
-                echo $pala;
-                flush();
-                return connection_aborted() ? 0 : strlen($pala);
+            CURLOPT_WRITEFUNCTION => function ($c, $osa) use (&$alkoi, &$tila, &$saatu, $alku, $pala) {
+                if ($tila !== 200 && $tila !== 206) return strlen($osa);
+                if (!$alkoi) { $alkoi = true; if ($alku($tila, $saatu) === false) return 0; }
+                return $pala($osa) === false ? 0 : strlen($osa);
             },
         ]);
-        curl_exec($c);
-        if ($alkoi) exit;
-        if ($tila === 404) lyhyt(404);
+        $ok = curl_exec($c);
+        if ($alkoi) return [$tila, $ok !== false];
+        if ($tila === 404 || $tila === 416) return [$tila, false];
     }
     error_log('CV: Hetzner ei antanut tiedostoa, vastaus ' . $tila . ', curl ' . curl_errno($c));
-    header('Retry-After: 5');
-    lyhyt(502);
+    return [502, false];
+}
+function valmistele(): void { @set_time_limit(0); @ini_set('zlib.output_compression', '0'); while (ob_get_level()) ob_end_clean(); }
+
+function valita(string $t, string $tiedosto): never {
+    valmistele();
+    $paate = strtolower(pathinfo($tiedosto, PATHINFO_EXTENSION));
+    $katselu = str_starts_with($tiedosto, 'katselu/');
+    $otsikot = [];
+    $vali = (string)($_SERVER['HTTP_RANGE'] ?? '');
+    if (preg_match('/^bytes=(\d{0,15})-(\d{0,15})$/D', $vali, $m) && $m[1] . $m[2] !== '') {
+        if ($katselu && $paate === 'mp4' && $m[1] !== '') $m[2] = (string)min($m[2] === '' ? PHP_INT_MAX : (int)$m[2], (int)$m[1] + PALA - 1);
+        $otsikot[] = 'Range: bytes=' . $m[1] . '-' . $m[2];
+        $jos = (string)($_SERVER['HTTP_IF_RANGE'] ?? '');
+        if (preg_match('/^[\x20-\x7e]{1,200}$/D', $jos)) $otsikot[] = 'If-Range: ' . $jos;
+    }
+    [$tila] = hae($t, $tiedosto, $otsikot, function (int $tila, array $o) use ($paate, $katselu, $tiedosto) {
+        http_response_code($tila);
+        header('Content-Type: ' . (TYYPIT[$paate] ?? 'application/octet-stream'));
+        header('Cache-Control: private, ' . ($paate === 'json' ? 'no-cache' : 'max-age=3600'));
+        header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox");
+        header('Accept-Ranges: bytes');
+        header('X-Accel-Buffering: no');
+        foreach (['content-length' => 'Content-Length', 'content-range' => 'Content-Range', 'etag' => 'ETag', 'last-modified' => 'Last-Modified'] as $k => $n) if (isset($o[$k])) header($n . ': ' . $o[$k]);
+        if (!$katselu) liite(basename($tiedosto));
+        return $_SERVER['REQUEST_METHOD'] !== 'HEAD';
+    }, function (string $osa) { echo $osa; flush(); return !connection_aborted(); });
+    if ($tila === 200 || $tila === 206) exit;
+    if ($tila === 502) header('Retry-After: 5');
+    lyhyt($tila);
+}
+function liite(string $nimi): void {
+    header('Content-Disposition: attachment; filename="' . preg_replace('/[^A-Za-z0-9 ._()-]/', '_', $nimi) . "\"; filename*=UTF-8''" . rawurlencode($nimi));
+}
+
+// Kokoaa zip-paketin lennossa. Koot ja tarkistussummat tulevat projektin tiedoista, joten paketin koko tiedetään heti alussa.
+function zippaa(string $t, mixed $pyynto): never {
+    valmistele();
+    $json = '';
+    [$tila, $ok] = hae($t, 'katselu/projekti.json', [], fn() => true, function (string $o) use (&$json) { $json .= $o; return strlen($json) < 8000000; });
+    $luettelo = $ok && $tila === 200 ? array_column(json_decode($json, true)['tiedostot']['tiedostot'] ?? [], null, 'lataus') : [];
+    $halutut = is_string($pyynto) && strlen($pyynto) < 200000 ? json_decode($pyynto, true) : null;
+    if (!$luettelo) lyhyt(502);
+    if (!is_array($halutut) || !$halutut || count($halutut) > ZIP_KPL) lyhyt(400);
+    $lista = []; $koko = 22; $sisalto = 0;
+    foreach ($halutut as $l) {
+        $f = is_string($l) ? ($luettelo[$l] ?? null) : null;
+        if (!$f || !preg_match(AINEISTO, $l) || !is_int($f['koko'] ?? null) || !is_int($f['crc'] ?? null)) lyhyt(400);
+        if (isset($lista[$l])) continue;
+        $nimi = substr($l, strlen('aineisto/'));
+        $lista[$l] = ['nimi' => $nimi, 'koko' => $f['koko'], 'crc' => $f['crc']];
+        $koko += 76 + 2 * strlen($nimi) + $f['koko']; $sisalto += $f['koko'];
+    }
+    if ($sisalto > ZIP_KOKO) lyhyt(413);
+    header('Content-Type: application/zip');
+    header('Content-Length: ' . $koko);
+    header('Cache-Control: private, no-store');
+    header('X-Accel-Buffering: no');
+    liite($t . '_' . date('Y-m-d') . '.zip');
+    $paiva = ((int)date('Y') - 1980) << 9 | (int)date('n') << 5 | (int)date('j'); $kello = (int)date('G') << 11 | (int)date('i') << 5;
+    $hakemisto = ''; $kohta = 0;
+    foreach ($lista as $l => $f) {
+        $yhteiset = pack('vvvvvVVVvv', 20, 0x0800, 0, $kello, $paiva, $f['crc'], $f['koko'], $f['koko'], strlen($f['nimi']), 0);
+        echo "PK\x03\x04", $yhteiset, $f['nimi'];
+        $tullut = 0;
+        [$tila, $ok] = hae($t, $l, [], fn(int $tila, array $o) => $tila === 200 && (int)($o['content-length'] ?? -1) === $f['koko'], function (string $osa) use (&$tullut) { $tullut += strlen($osa); echo $osa; flush(); return !connection_aborted(); });
+        // Vajaa paketti katkaistaan, jolloin selain ilmoittaa latauksen epäonnistuneen.
+        if (!$ok || $tullut !== $f['koko']) { error_log('CV: zip keskeytyi, tiedosto ' . $l); exit; }
+        $hakemisto .= "PK\x01\x02" . pack('v', 20) . $yhteiset . pack('vvvVV', 0, 0, 0, 0, $kohta) . $f['nimi'];
+        $kohta += 30 + strlen($f['nimi']) + $f['koko'];
+    }
+    echo $hakemisto, "PK\x05\x06", pack('vvvvVVv', 0, 0, count($lista), count($lista), strlen($hakemisto), $kohta, 0);
+    exit;
 }
 
 // ---- Etusivu ei paljasta projekteja
@@ -177,8 +248,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 if (!kirjautunut($t)) sivu('Kirjaudu', '<h1>Kirjaudu kohteeseen</h1><p>Kohde näkyy vain niille, joilla on salasana.</p><form method="post"><label for="s">Salasana</label><input id="s" name="salasana" type="password" autocomplete="current-password" required autofocus' . ($virhe ? ' aria-describedby="v" aria-invalid="true"' : '') . '><button>Avaa kohde</button>' . ($virhe ? '<p class="virhe" id="v" role="alert">' . h($virhe) . '</p>' : '') . '</form>', http_response_code() ?: 200);
 
-// ---- Katselin
+// ---- Projektisivu
 header('Content-Type: text/html; charset=utf-8');
-header("Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'");
-$asetus = json_encode(['juuri' => $juuri . 'a/', 'projekti' => $t], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
-echo str_replace('<head>', '<head><base href="' . h($juuri) . '"><script>window.KATSELIN=' . $asetus . '</script>', (string)file_get_contents(__DIR__ . '/katselin.html'));
+header("Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+$js = fn(string $x) => json_encode($x, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
+$omat = '<link rel="icon" href="' . h($juuri) . 'kuvake.png"><script>window.PROJEKTI_JUURI=' . $js($juuri . 'a/' . $t . '/katselu/') . ';window.PROJEKTI_LATAUS=' . $js($juuri . 'a/' . $t . '/') . '</script>';
+echo strtr((string)file_get_contents(__DIR__ . '/sivu.html'), [
+    '<title>Projektisivun malli</title>' => '<title>Construction Visuals</title>' . $omat,
+    'src="logo.png"' => 'src="' . h($juuri) . 'logo.png"',
+    'src="marzipano.js"' => 'src="' . h($juuri) . 'marzipano.js"',
+    'url(archivo.woff2)' => 'url(' . h($juuri) . 'archivo.woff2)',
+]);
