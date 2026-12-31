@@ -21,6 +21,8 @@ import (
 
 type kansio struct{ Id, Nimi, Laji string }
 
+const HERO = "10_HEROVIDEO"
+
 var KANSIOT = []kansio{
 	{"01_360_KUVAT", "Sisätilojen 360-kuvat", "kuva"},
 	{"02_360_VIDEOT", "360-video", "video"},
@@ -31,6 +33,7 @@ var KANSIOT = []kansio{
 	{"07_3D_MALLIT", "3D-mallit", "malli"},
 	{"08_FPV_VIDEOT", "FPV-video", "video"},
 	{"09_360_PIHA", "Pihan 360-kuvat", "kuva"},
+	{HERO, "Etusivun herovideo", "video"},
 }
 var PAATTEET = map[string][]string{
 	"kuva":  {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".heic"},
@@ -92,6 +95,9 @@ func luoOhjelma() *ohjelma {
 	if b, err := os.ReadFile(filepath.Join(tukikansio(), "asetukset.json")); err == nil {
 		json.Unmarshal(b, &o.a)
 	}
+	for _, j := range o.a.Projektit {
+		taydenna(j)
+	}
 	return o
 }
 func tallennaJson(p string, v any) error {
@@ -138,6 +144,19 @@ func (o *ohjelma) projekti() (string, *Projekti, error) {
 func kertakansio(juuri, pvm string) string {
 	return filepath.Join(juuri, "02_JULKAISTAVAT", strings.ReplaceAll(pvm, "-", "_"))
 }
+
+// Lisää aiempien kuvauspäivien kansioihin ne alikansiot, jotka puuttuvat.
+func taydenna(juuri string) {
+	d, _ := os.ReadDir(filepath.Join(juuri, "02_JULKAISTAVAT"))
+	for _, x := range d {
+		if x.IsDir() && pvmMuoto.MatchString(strings.ReplaceAll(x.Name(), "_", "-")) {
+			for _, k := range KANSIOT {
+				os.Mkdir(filepath.Join(juuri, "02_JULKAISTAVAT", x.Name(), k.Id), 0o755)
+			}
+		}
+	}
+}
+
 // Palauttaa vuoden ja viikon.
 func viikko(pvm string) (int, int) {
 	t, _ := time.Parse("2006-01-02", pvm)
@@ -223,6 +242,16 @@ func tarkista(p string) []kansioTila {
 		case "03_DRONE360":
 			if n > 1 {
 				t.Virhe = append(t.Virhe, "Kansiossa on monta kuvaa. Jätä tähän vain yksi, vakiopaikasta otettu.")
+			}
+		case HERO:
+			if n > 1 {
+				t.Virhe = append(t.Virhe, "Kansiossa on monta videota. Jätä tähän vain yksi.")
+			} else if n == 1 {
+				if d, err := kesto(filepath.Join(p, k.Id, t.kelvot()[0].Nimi)); err != nil {
+					t.Virhe = append(t.Virhe, err.Error())
+				} else if d > 20 {
+					t.Huomio = append(t.Huomio, fmt.Sprintf("Video kestää %.0f sekuntia. Suositus on 8–15 sekuntia, jotta etusivu aukeaa nopeasti.", d))
+				}
 			}
 		case "01_360_KUVAT", "09_360_PIHA":
 			if n > 0 {
@@ -315,6 +344,7 @@ func (o *ohjelma) reitit() http.Handler {
 		if err != nil || q.Pvm == "" {
 			return nil, err
 		}
+		taydenna(j)
 		return tarkista(kertakansio(j, q.Pvm)), nil
 	})
 	post("/api/keskeyta", func(q pyynto) (any, error) { o.tyo.lopeta(); return true, nil })

@@ -394,9 +394,21 @@ func (o *ohjelma) teeKerta(c context.Context, juuri string, p *Projekti, pvm str
 	if m := ytMuoto.FindStringSubmatch(k.Kierros); m != nil {
 		kerta["kierros"] = m[1]
 	}
-	// Avausvideo: kahdeksan sekuntia ilman ääntä
+	// Avausvideo: oma herovideo kokonaan, tai kahdeksan sekuntia muusta videosta. Aina ilman ääntä.
 	avausv := ""
-	if k.Avaus == "uusi" {
+	if l := kan[HERO]; k.Avaus == "uusi" && len(l) == 1 {
+		avausv = "video/" + pvm + "_avaus.mp4"
+		src, ulos := filepath.Join(lahde, HERO, l[0].Nimi), filepath.Join(kats, avausv)
+		if !onJo("avaus", merkki(HERO, l[0]), ulos) {
+			lisaa("Herovideo", 6, func(ed func(float64)) error {
+				d, err := kesto(src)
+				if err != nil {
+					return err
+				}
+				return aja(c, d, ed, ulos, "-i", src, "-an", "-map", "0:v:0", "-vf", "scale=-2:'min(1080,ih)',format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-maxrate", "4M", "-bufsize", "8M", "-map_metadata", "-1", "-movflags", "+faststart", "-f", "mp4")
+			})
+		}
+	} else if k.Avaus == "uusi" {
 		for _, kn := range []string{"05_DRONEVIDEOT", "08_FPV_VIDEOT"} {
 			for _, f := range kan[kn] {
 				if kn+"/"+f.Nimi != k.AvausVid {

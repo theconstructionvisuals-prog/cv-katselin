@@ -25,7 +25,7 @@ import (
 //go:embed web
 var web embed.FS
 
-const VERSIO = "0.1"
+const VERSIO = "0.2"
 
 type kaynnissa struct {
 	Osoite, Avain, Versio string
@@ -50,7 +50,7 @@ func elossa(k kaynnissa) bool {
 		return false
 	}
 	defer r.Body.Close()
-	return r.StatusCode == 200 && r.Header.Get("X-CV") == k.Versio
+	return r.StatusCode == 200 && r.Header.Get("X-CV") == VERSIO
 }
 func lueTila(p string) (k kaynnissa, ok bool) {
 	b, err := os.ReadFile(p)
@@ -123,7 +123,9 @@ func palvelin(tila string) {
 				c, x := context.WithTimeout(context.Background(), time.Second)
 				s.Shutdown(c)
 				x()
-				os.Remove(tila)
+				if k, ok := lueTila(tila); ok && k.Pid == os.Getpid() {
+					os.Remove(tila)
+				}
 				os.Exit(0)
 			}
 		}
