@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Julkaisuohjelma</title><link rel="icon" href="sivu/kuvake.png">
+<style>
+@font-face{font-family:Archivo;src:url(sivu/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0f);--alt:light-dark(#f3f3f1,#1b1b1c);--ink:light-dark(#161617,#f2f2f0);--sub:light-dark(#5d5d62,#a9a9ae);--line:light-dark(#d8d8d5,#38383b);--inv:light-dark(#fff,#161617);--o:#fe5e02;--var:light-dark(#fff1e8,#331a0b);--vt:light-dark(#b84200,#ff8a45)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}img,video{display:block;max-width:100%}
+h1,h2,.iso{font-weight:300;font-stretch:118%;letter-spacing:-.03em;line-height:1.1}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:28px;margin:38px 0 12px}h3{font-size:17px;font-weight:500}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:0}button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.k{max-width:1080px;margin-inline:auto;padding-inline:max(20px,4vw)}
+header{border-bottom:1px solid var(--line)}header .k{display:flex;align-items:center;gap:6px 24px;min-height:68px;flex-wrap:wrap}header img{width:34px}header b{font-weight:500;margin-right:auto}
+header button{min-height:66px;color:var(--sub);border-bottom:2px solid transparent}header button[aria-pressed=true]{color:var(--ink);border-color:var(--o)}
+main{padding-block:clamp(26px,4vw,48px) 110px}
+.p,.t{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
+.p{min-height:48px;padding:0 26px;background:var(--ink);color:var(--inv);font-weight:500}.p:disabled{opacity:.32;cursor:default}
+.t{min-height:46px;padding:0 17px;border:1px solid var(--line);font-size:16px}.t:hover{border-color:var(--ink)}.t[aria-pressed=true]{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.s{color:var(--sub);font-size:15px}.l{max-width:62ch}
+.jatka,.napit{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.jatka{margin-top:30px}.napit{gap:8px}
+label,.lab{display:block;font-weight:500;margin-bottom:6px}
+input:not([type=range],[type=checkbox]),select,textarea{width:100%;min-height:48px;padding:10px 13px;border:1px solid var(--line);background:var(--bg)}
+.vaiheet{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:26px 0 32px}.vaiheet button{border-top:3px solid var(--line);padding:9px 0;text-align:left;color:var(--sub);font-size:15px;min-height:44px}.vaiheet .on{border-color:var(--o);color:var(--ink);font-weight:500}.vaiheet .ok{border-color:var(--ink)}.vaiheet :disabled{cursor:default}
+.lomake{display:grid;grid-template-columns:1fr 1fr;gap:26px 28px}.koko{grid-column:1/-1}
+.puu{background:var(--alt);padding:18px 20px;margin-top:20px}.puu li,.puu p{display:flex;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;padding-block:7px}.puu ul{padding-left:2.6em}.puu li{border-top:1px solid var(--line)}.puu small{font-size:15px;color:var(--sub)}
+.kan li{padding:13px 0;border-top:1px solid var(--line)}.kan li:last-child{border-bottom:1px solid var(--line)}.kan .r{display:grid;grid-template-columns:minmax(0,1fr) 8em 6em 8em;gap:2px 14px;align-items:center;font-variant-numeric:tabular-nums}.kan small{display:block;color:var(--sub);font-size:14px}.kan .v{color:var(--vt);font-weight:500}.kan .viesti{font-size:15px;margin-top:6px;overflow-wrap:anywhere}
+.varo{background:var(--var);padding:16px 20px;margin:20px 0;overflow-wrap:anywhere}
+.va{display:flex;align-items:center;gap:18px}.va b{font-size:34px;min-width:2.7em}input[type=range]{flex:1;width:100%;height:44px;accent-color:var(--o)}
+.kuvat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.kuvat button{position:relative;aspect-ratio:3/2;overflow:hidden;background:var(--alt)}.kuvat img{width:100%;height:100%;object-fit:cover}.kuvat [aria-pressed=true]{outline:4px solid var(--o);outline-offset:-4px}.kuvat [aria-pressed=true]::after{content:"Avauskuva";position:absolute;left:4px;bottom:4px;background:var(--o);color:#1c0b00;font-size:14px;font-weight:500;padding:3px 9px}
+.pano{position:relative;cursor:crosshair;display:block;width:100%;background:var(--alt);aspect-ratio:2}.pano img{width:100%}.pano i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--o);box-shadow:0 0 0 1px #fff}
+.rasti{display:flex;gap:14px;font-weight:400;background:var(--alt);padding:16px 18px;margin:0;cursor:pointer}.rasti input{width:24px;height:24px;margin:1px 0 0;flex:none;accent-color:var(--o)}
+.pal{height:10px;background:var(--line);margin:18px 0 10px}.pal i{display:block;height:100%;background:var(--o);transition:width .3s}
+.rivit li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.rivit h3{font-size:20px}
+.av video{width:100%;max-width:640px;background:#000}
+iframe{width:100%;height:78vh;border:1px solid var(--line);background:#fff}
+@media(max-width:720px){.lomake{grid-template-columns:minmax(0,1fr)}.kan .r{grid-template-columns:minmax(0,1fr) auto}.vaiheet button{font-size:14px}.rivit li{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="k"><img src="sivu/logo.png" alt="Construction Visuals"><b id="pn">Julkaisuohjelma</b><button data-n="kerta">Kuvauskerta</button><button data-n="lista">Kaikki kerrat</button><button data-n="projekti">Projekti</button></div></header>
+<main class="k" id="m"></main>
+<script src="ohjelma.js"></script></body></html>

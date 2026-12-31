@@ -39,3 +39,10 @@ Construction Visualsin yhteinen kohdekatselin. Yksi koodi kaikille projekteille.
 - Videot annetaan enintään 4 Mt:n paloina, jotta Storage Boxin yhteydet (enintään 10) vapautuvat nopeasti.
 - Asetukset täytetään vasta palvelimella tiedostoon `asetukset.php`. Täytettyä tiedostoa ei koskaan viedä tähän repoon.
 - Fontti Archivo: SIL Open Font License, `archivo-LICENSE.txt`
+
+## Julkaisuohjelma (Mac)
+
+`julkaisuohjelma/` on Go-ohjelma, jonka käyttöliittymä aukeaa selaimeen. Se tekee projektin ja kuvauskerran kansiot, tarkistaa aineiston ja kokoaa kansioon `03_SIVUSTO` Hetznerin kansiot `katselu/` ja `aineisto/`. Lähdetiedostoja vain luetaan. Projektin tiedot ovat tiedostossa `00_PROJEKTI/julkaisu.json`.
+
+- Paketti: `julkaisuohjelma/kokoa.sh ulos.zip ffmpeg rcodesign`, testit: `go test .`
+- Puuttuu: lähetys Hetzneriin ja pohjakuvan pisteet
