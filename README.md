@@ -45,4 +45,5 @@ Construction Visualsin yhteinen kohdekatselin. Yksi koodi kaikille projekteille.
 `julkaisuohjelma/` on Go-ohjelma, jonka käyttöliittymä aukeaa selaimeen. Se tekee projektin ja kuvauskerran kansiot, tarkistaa aineiston ja kokoaa kansioon `03_SIVUSTO` Hetznerin kansiot `katselu/` ja `aineisto/`. Lähdetiedostoja vain luetaan. Projektin tiedot ovat tiedostossa `00_PROJEKTI/julkaisu.json`.
 
 - Paketti: `julkaisuohjelma/kokoa.sh ulos.zip ffmpeg rcodesign`, testit: `go test .`
-- Puuttuu: lähetys Hetzneriin ja pohjakuvan pisteet
+- Lähetys: `laheta.go` vie kansion `03_SIVUSTO` Storage Boxiin WebDAVilla. Alitilin kansio on `projektit`, ja sillä on kirjoitusoikeus. Salasana on Macin avainnipussa. `projekti.json` lähtee viimeisenä. Kirjanpito lähetetyistä on tiedostossa `00_PROJEKTI/lahetys.json`, joten lähetystä voi jatkaa toisella koneella.
+- Puuttuu: pohjakuvan pisteet

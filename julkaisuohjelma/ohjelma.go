@@ -61,6 +61,7 @@ type Tiedot struct {
 type Kerta struct {
 	Tiedot
 	Piilo   bool              `json:"piilo"`
+	Kesken  bool              `json:"kesken"`  // versioiden teko alkoi mutta ei valmistunut
 	Valmis  string            `json:"valmis"`  // milloin sivuston versiot tehtiin
 	Sivulle map[string]any    `json:"sivulle"` // projekti.json: kerrat[]
 	Lataus  []map[string]any  `json:"lataus"`
@@ -88,6 +89,7 @@ type ohjelma struct {
 	pkl  sync.Mutex
 	port chan bool
 	tyo  tyo
+	sala string // Hetznerin salasana, vain muistissa ja avainnipussa
 }
 
 func luoOhjelma() *ohjelma {
@@ -270,6 +272,7 @@ func tarkista(p string) []kansioTila {
 // ---- Käyttöliittymän kutsut
 type pyynto struct {
 	Tapa, Pvm, Polku, Kansio, Nimi string
+	Osoite, Tunnus, Salasana       string
 	Piilo                          bool
 	Tiedot                         Tiedot
 	Projekti                       Projekti
@@ -337,6 +340,8 @@ func (o *ohjelma) reitit() http.Handler {
 	post("/api/tiedot", lukittu(o.tallennaTiedot))
 	post("/api/piilo", lukittu(o.piilota))
 	post("/api/tee", lukittu(o.aloita))
+	post("/api/laheta", lukittu(o.aloitaLahetys))
+	post("/api/yhdista", lukittu(o.yhdista))
 	post("/api/tarkista", func(q pyynto) (any, error) {
 		o.l.Lock()
 		j, _, err := o.projekti()
@@ -403,9 +408,9 @@ func (o *ohjelma) tila() any {
 		}
 		l = append(l, x)
 	}
-	r := map[string]any{"projektit": l, "nyt": o.a.Nyt, "versio": VERSIO, "projekti": nil, "tyo": o.tyo.tilanne()}
+	r := map[string]any{"projektit": l, "nyt": o.a.Nyt, "versio": VERSIO, "projekti": nil, "tyo": o.tyo.tilanne(), "hetzner": lueYhteys()}
 	if j, p, err := o.projekti(); err == nil {
-		r["projekti"] = p
+		r["projekti"], r["lahetys"] = p, o.lahetysTila(j, p)
 		var pv []string
 		d, _ := os.ReadDir(filepath.Join(j, "02_JULKAISTAVAT"))
 		for _, x := range d {

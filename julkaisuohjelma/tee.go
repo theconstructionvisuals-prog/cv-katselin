@@ -22,6 +22,7 @@ import (
 type tyo struct {
 	l      sync.Mutex
 	kay    bool
+	Laji   string  // tee, laheta
 	Pvm    string  `json:"pvm"`
 	Teksti string  `json:"teksti"`
 	Osuus  float64 `json:"osuus"`
@@ -41,7 +42,7 @@ func (t *tyo) lopeta() {
 func (t *tyo) tilanne() map[string]any {
 	t.l.Lock()
 	defer t.l.Unlock()
-	return map[string]any{"kay": t.kay, "pvm": t.Pvm, "teksti": t.Teksti, "osuus": t.Osuus, "virhe": t.Virhe, "loppui": t.Loppui}
+	return map[string]any{"kay": t.kay, "laji": t.Laji, "pvm": t.Pvm, "teksti": t.Teksti, "osuus": t.Osuus, "virhe": t.Virhe, "loppui": t.Loppui}
 }
 
 func ffmpeg() string {
@@ -141,11 +142,23 @@ func (o *ohjelma) aloita(q pyynto) (any, error) {
 	if yht == 0 {
 		return nil, errors.New("Kansioissa ei ole vielä julkaistavia tiedostoja.")
 	}
+	o.kaynnista("tee", q.Pvm, func(c context.Context) error { return o.teeKerta(c, j, p, q.Pvm, kt) })
+	return true, nil
+}
+
+// Ajaa pitkän työn taustalla. Mac ei mene lepotilaan työn aikana, jos kansi on auki.
+func (o *ohjelma) kaynnista(laji, pvm string, f func(context.Context) error) {
 	c, x := context.WithCancel(context.Background())
 	t := &o.tyo
 	t.l.Lock()
-	t.kay, t.Pvm, t.Teksti, t.Osuus, t.Virhe, t.Loppui, t.x = true, q.Pvm, "Aloitetaan", 0, "", "", x
+	t.kay, t.Laji, t.Pvm, t.Teksti, t.Osuus, t.Virhe, t.Loppui, t.x = true, laji, pvm, "Aloitetaan", 0, "", "", x
 	t.l.Unlock()
+	if runtime.GOOS == "darwin" {
+		k := exec.CommandContext(c, "/usr/bin/caffeinate", "-i", "-w", strconv.Itoa(os.Getpid()))
+		if k.Start() == nil {
+			go k.Wait()
+		}
+	}
 	go func() {
 		var err error
 		func() {
@@ -154,7 +167,7 @@ func (o *ohjelma) aloita(q pyynto) (any, error) {
 					err = fmt.Errorf("Ohjelmassa tapahtui virhe: %v", r)
 				}
 			}()
-			err = o.teeKerta(c, j, p, q.Pvm, kt)
+			err = f(c)
 		}()
 		x()
 		t.l.Lock()
@@ -169,7 +182,6 @@ func (o *ohjelma) aloita(q pyynto) (any, error) {
 			t.Loppui, t.Virhe = "virhe", err.Error()
 		}
 	}()
-	return true, nil
 }
 
 func (o *ohjelma) teeKerta(c context.Context, juuri string, p *Projekti, pvm string, kt []kansioTila) error {
@@ -463,7 +475,7 @@ func (o *ohjelma) teeKerta(c context.Context, juuri string, p *Projekti, pvm str
 			jaa[a] = m
 		}
 	}
-	k.Tehdyt = jaa
+	k.Tehdyt, k.Kesken = jaa, true
 	if err := tallennaJson(tiedostoPolku(juuri), p); err != nil {
 		return err
 	}
@@ -489,6 +501,7 @@ func (o *ohjelma) teeKerta(c context.Context, juuri string, p *Projekti, pvm str
 	o.l.Lock()
 	defer o.l.Unlock()
 	k.Tehdyt, k.Lataus, k.Sivulle, k.Avausv = uudet, lat, kerta, avausv
+	k.Kesken = false
 	k.Valmis = time.Now().Format("2006-01-02 15:04")
 	if err := tallennaJson(tiedostoPolku(juuri), p); err != nil {
 		return err

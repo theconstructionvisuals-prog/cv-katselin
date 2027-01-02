@@ -1,5 +1,5 @@
 // Construction Visuals – julkaisuohjelma. Toimii omalla koneella, käyttöliittymä aukeaa selaimeen.
-// Alkuperäisiä ja julkaistavia tiedostoja vain luetaan. Ohjelma kirjoittaa projektin kansioihin 00_PROJEKTI/julkaisu.json ja 03_SIVUSTO.
+// Alkuperäisiä ja julkaistavia tiedostoja vain luetaan. Ohjelma kirjoittaa projektin kansioihin 00_PROJEKTI ja 03_SIVUSTO.
 package main
 
 import (
@@ -25,7 +25,7 @@ import (
 //go:embed web
 var web embed.FS
 
-const VERSIO = "0.2"
+const VERSIO = "0.3"
 
 type kaynnissa struct {
 	Osoite, Avain, Versio string
