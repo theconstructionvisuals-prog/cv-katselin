@@ -1,0 +1,35 @@
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+AddType font/woff2 .woff2
+AddType image/webp .webp
+RewriteEngine On
+RewriteRule (^|/)\.(?!well-known) - [R=404,L]
+RewriteRule ^(rakenna\.py|README\.md)$ - [R=404,L]
+# väliaikaista osoitetta ei hakukoneisiin
+RewriteCond %{HTTP_HOST} hostingersite\.com$ [NC]
+RewriteRule ^ - [E=ESIKATSELU:1]
+# vanhan sivuston osoitteet
+RewriteRule ^mita-on/?$ /#palvelu [R=301,NE,L]
+RewriteRule ^sopimukset/?$ /sopimusehdot [R=301,L]
+RewriteRule ^(pientaloprojektit-liite-a|laaja-hanke-rakennusliike-liite-b)/?$ /hinnoittelu [R=301,L]
+RewriteRule ^esimerkkiprojektit/?$ /#esimerkki [R=301,NE,L]
+# osoitteet ilman .html-päätettä
+RewriteCond %{THE_REQUEST} \s/(hinnoittelu|sopimusehdot|tietosuoja)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+RewriteRule ^(hinnoittelu|sopimusehdot|tietosuoja)/$ /$1 [R=301,L]
+RewriteRule ^(hinnoittelu|sopimusehdot|tietosuoja)$ /$1.html [L]
+<IfModule mod_headers.c>
+Header always set X-Robots-Tag "noindex, nofollow" env=ESIKATSELU
+Header always set X-Robots-Tag "noindex, nofollow" env=REDIRECT_ESIKATSELU
+Header always set X-Content-Type-Options nosniff
+Header always set Referrer-Policy strict-origin-when-cross-origin
+Header always set X-Frame-Options SAMEORIGIN
+Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+<FilesMatch "\.(woff2|webp|jpg|png)$">
+Header set Cache-Control "public, max-age=2592000"
+</FilesMatch>
+<FilesMatch "\.(html|css|js)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
