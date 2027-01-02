@@ -13,14 +13,13 @@ T.forEach(t=>t.onchange=tavat);if(T.length)tavat();
 // 360-näyte
 const P=$('.pano');if(P){let kats,tasainen=false,nak={};const B=$$('.hetket button');
  const hetki=async b=>{const id=b.dataset.k;B.forEach(x=>x.setAttribute('aria-pressed',x===b));
-  const koko=innerWidth<900?2048:4096;
   if(!kats&&!tasainen){$('.avaa').textContent='Avataan…';try{await new Promise((ok,ei)=>{const s=document.createElement('script');s.src='/skriptit/marzipano.js';s.onload=ok;s.onerror=ei;document.head.append(s)});
    kats=new Marzipano.Viewer($('.n',P),{controls:{scrollZoom:false}})}catch(e){tasainen=true}}
   // laite ei näytä 360-kuvaa: vaihdetaan tavallinen kuva
   if(tasainen){$('img',P).src='/kuvat/360-'+id+'-2048.jpg';$('.avaa').hidden=true;return}
   const ed=kats.scene()&&kats.scene().view().parameters();
-  if(!nak[id]){const w=new Marzipano.RectilinearView({yaw:-.35,pitch:.16,fov:1.25},Marzipano.RectilinearView.limit.traditional(2600,100*Math.PI/180));
-   nak[id]=kats.createScene({source:Marzipano.ImageUrlSource.fromString('/kuvat/360-'+id+'-'+koko+'.jpg'),geometry:new Marzipano.EquirectGeometry([{width:koko}]),view:w,pinFirstLevel:true})}
+  if(!nak[id]){const w=new Marzipano.RectilinearView({yaw:-.35,pitch:.16,fov:1.25},Marzipano.RectilinearView.limit.traditional(2048,100*Math.PI/180));
+   nak[id]=kats.createScene({source:Marzipano.ImageUrlSource.fromString('/kuvat/360/'+id+'/{z}/{f}/{y}/{x}.jpg'),geometry:new Marzipano.CubeGeometry([{tileSize:512,size:512},{tileSize:512,size:1024},{tileSize:512,size:2048}]),view:w,pinFirstLevel:true})}
   if(ed)nak[id].view().setParameters(ed);nak[id].switchTo({transitionDuration:700});$('.avaa').hidden=true;$('.n',P).setAttribute('tabindex','0')};
  $('.avaa').onclick=()=>hetki(B.find(b=>b.getAttribute('aria-pressed')==='true'));B.forEach(b=>b.onclick=()=>hetki(b))}
 // lomake
