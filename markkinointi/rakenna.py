@@ -22,7 +22,7 @@ V=['Maatyöt','Perustukset','Runko','Julkisivu']
 def kuva(i):
     s='srcset' if i==0 else 'data-s'; t='src' if i==0 else 'data-s'
     return f'<picture{" class=on" if i==0 else ""}><source media="(max-width:860px)" {s}="/kuvat/vaihe{i}m.webp"><img {t}="/kuvat/vaihe{i}.webp" alt="{"Pienoismalli työmaasta, joka rakentuu vaihe vaiheelta" if i==0 else ""}"></picture>'
-TAVAT=[('Ilmakuvat','Koko työmaa samoista kuvakulmista, vaihe vaiheelta.',1),('Dronevideo','Hankkeen eteneminen ilmasta.',1),('360-kuvat','Katso ympärillesi ja vertaa päiviä keskenään.',1),('360-video','Kierros tiloissa ja ympäristössä.',0),('FPV-kierros','Mukaansatempaava lento lähellä kohdetta, kun olosuhteet sallivat.',0),('3D-malli','Käännä ja lähennä työmaata selaimessa.',0),('Sisä- ja ulkokuvat','Tilat, julkisivut, työvaiheet ja yksityiskohdat.',0)]
+TAVAT=[('Ilmakuvat','Koko työmaa samoista kuvakulmista, vaihe vaiheelta.',1),('Dronevideo','Hankkeen eteneminen ilmasta.',1),('360-kuvat','Katso ympärillesi ja vertaa päiviä keskenään.',1),('360-video','Kierros tiloissa ja ympäristössä.',0),('FPV-lento','Mukaansatempaavaa kuvaa läheltä kohdetta, kun olosuhteet sallivat.',0),('3D-malli','Käännä ja lähennä työmaata selaimessa.',0),('Sisä- ja ulkokuvat','Tilat, julkisivut, työvaiheet ja yksityiskohdat.',0)]
 HETKET=[('pilvi','Pilvinen päivä'),('puoli','Pilviä ja aurinkoa'),('aurinko','Kirkas päivä'),('ilta','Auringonlasku'),('yo','Yö')]
 KERRAT=[('12.5.2027','Viikko 19'),('28.4.2027','Viikko 17'),('14.4.2027','Viikko 15'),('31.3.2027','Viikko 13')]
 KANSIOT=[('Ilmakuvat','24 kuvaa'),('Dronevideo','1 video'),('360-kuvat','12 kuvaa'),('3D-malli','1 malli')]
@@ -93,7 +93,7 @@ Jokaisella kuvauskerralla valitaan neljä (4) dokumentointitapaa, pientaloissa k
 - Dronevideo
 - 360°-kuvat
 - 360°-video
-- FPV-kierros
+- FPV-lento
 - 3D-malli
 - Sisä- ja ulkokuvat maasta
 Tavat valitaan hankkeen vaiheen ja Tilaajan tarpeiden mukaan, ja ne voivat vaihtua kerrasta toiseen. Jos Tilaaja ei esitä toiveita, Palveluntarjoaja valitsee tavat.
