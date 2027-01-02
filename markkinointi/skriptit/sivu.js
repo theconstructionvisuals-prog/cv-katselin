@@ -11,11 +11,13 @@ const tavat=()=>{const v=T.filter(t=>t.checked).map(t=>t.value),n=v.length;if(pi
  tu.innerHTML=n<4?`Valittuna <b>${n}/4</b>. Voit valita vielä ${4-n}.`:n===4?'Valittuna <b>4/4</b>. Nämä sisältyvät kuukausihintaan.':`Neljä sisältyy hintaan, ja lisäksi valittuna on <b>${n-4} ${n===5?'lisätapa':'lisätapaa'}</b>. Lisätavan hinta on 120 € + alv kuvauskerralta, pientaloissa 100 € sis. alv.`};
 T.forEach(t=>t.onchange=tavat);if(T.length)tavat();
 // 360-näyte
-const P=$('.pano');if(P){let kats,nak={};const B=$$('.hetket button');
+const P=$('.pano');if(P){let kats,tasainen=false,nak={};const B=$$('.hetket button');
  const hetki=async b=>{const id=b.dataset.k;B.forEach(x=>x.setAttribute('aria-pressed',x===b));
   const koko=innerWidth<900?2048:4096;
-  if(!kats){$('.avaa').textContent='Avataan…';try{await new Promise((ok,ei)=>{const s=document.createElement('script');s.src='/skriptit/marzipano.js';s.onload=ok;s.onerror=ei;document.head.append(s)});
-   kats=new Marzipano.Viewer($('.n',P),{controls:{scrollZoom:false}})}catch(e){$('.avaa').textContent='360-kuva ei auennut. Yritä uudelleen';return}}
+  if(!kats&&!tasainen){$('.avaa').textContent='Avataan…';try{await new Promise((ok,ei)=>{const s=document.createElement('script');s.src='/skriptit/marzipano.js';s.onload=ok;s.onerror=ei;document.head.append(s)});
+   kats=new Marzipano.Viewer($('.n',P),{controls:{scrollZoom:false}})}catch(e){tasainen=true}}
+  // laite ei näytä 360-kuvaa: vaihdetaan tavallinen kuva
+  if(tasainen){$('img',P).src='/kuvat/360-'+id+'-2048.jpg';$('.avaa').hidden=true;return}
   const ed=kats.scene()&&kats.scene().view().parameters();
   if(!nak[id]){const w=new Marzipano.RectilinearView({yaw:-.35,pitch:.16,fov:1.25},Marzipano.RectilinearView.limit.traditional(2600,100*Math.PI/180));
    nak[id]=kats.createScene({source:Marzipano.ImageUrlSource.fromString('/kuvat/360-'+id+'-'+koko+'.jpg'),geometry:new Marzipano.EquirectGeometry([{width:koko}]),view:w,pinFirstLevel:true})}

@@ -82,3 +82,4 @@ footer .k{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px}footer img{wid
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .hero .nappi.ohut:not(:hover){background:var(--pap)}
 @media(min-width:861px){.hero::after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#ecedea 16%,rgba(236,237,234,.85) 30%,transparent 47%)}}
+.hetket{scrollbar-width:none}.hetket::-webkit-scrollbar{display:none}

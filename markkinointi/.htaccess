@@ -19,6 +19,9 @@ RewriteCond %{THE_REQUEST} \s/(hinnoittelu|sopimusehdot|tietosuoja)\.html[\s?] [
 RewriteRule ^ /%1 [R=301,L]
 RewriteRule ^(hinnoittelu|sopimusehdot|tietosuoja)/$ /$1 [R=301,L]
 RewriteRule ^(hinnoittelu|sopimusehdot|tietosuoja)$ /$1.html [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ 404.php [L]
 <IfModule mod_headers.c>
 Header always set X-Robots-Tag "noindex, nofollow" env=ESIKATSELU
 Header always set X-Robots-Tag "noindex, nofollow" env=REDIRECT_ESIKATSELU
