@@ -160,7 +160,7 @@ nav{height:68px;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filte
 <script src="marzipano.js"></script>
 <script>
 {
-const JUURI=window.PROJEKTI_JUURI||'',YT_UPOTUS=!!window.PROJEKTI_JUURI,LATAUS=window.PROJEKTI_LATAUS||''; // malli avaa videon YouTubessa, valmis sivu upottaa sen
+const JUURI=window.PROJEKTI_JUURI||'',YT_UPOTUS=!!window.PROJEKTI_JUURI,LATAUS=window.PROJEKTI_LATAUS||'',JULK=!!window.PROJEKTI_JULKINEN; // malli avaa videon YouTubessa, valmis sivu upottaa sen
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const HILJAA=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pvm=(s,v=1)=>{const[a,b,c]=s.split('-').map(Number);return c+'.'+b+'.'+(v?a:'')};
@@ -273,7 +273,7 @@ ${videot(U,`<p class="ing">Kuvattu viikolla ${U.viikko}.</p>`)}
 <section class="osio" id="eteneminen"><div class="k"><h2>Työmaan eteneminen</h2><p class="ing">Valitse viikko ja katso, missä vaiheessa työmaa silloin oli.</p><a class="toi" href="#viikot" style="margin-top:10px">Kaikki viikot ${N}</a>
 <div class="viikot"><div class="lavak"><a class="lava" id="lava"><span class="s"><span><b></b><small></small></span><span class="paa">Avaa viikko</span></span></a><div class="lnap"><button class="pyo" id="led" aria-label="Edellinen viikko"><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg></button><button class="pyo" id="lse" aria-label="Seuraava viikko"><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6"/></svg></button></div></div>
 ${K.length>14?pitkaJana(K,vaih,mx):`<div class="pylvaat" style="--n:${K.length}" role="group" aria-label="Valmiusaste viikoittain">${K.map(k=>`<button class="pyl" data-id="${h(k.id)}" aria-label="Viikko ${k.viikko}, valmiina ${k.valmius} %"><span>${k.valmius}<small> %</small></span><i style="--v:${k.valmius/mx}"></i><em>vko ${k.viikko}</em></button>`).join('')}<div class="vaiheet">${vaih.map(v=>`<span style="grid-column:span ${v[1]}">${h(v[0])}</span>`).join('')}</div></div>`}</div></div></section>
-<section class="osio" style="padding-bottom:0"><div class="k tl"><div><h2>Tiedostot</h2><p class="ing">Selaa kansioita ja lataa alkuperäiset kuvat koneellesi.</p></div><a class="paa" href="#tiedostot">Avaa tiedostot</a></div></section>
+${JULK?'':`<section class="osio" style="padding-bottom:0"><div class="k tl"><div><h2>Tiedostot</h2><p class="ing">Selaa kansioita ja lataa alkuperäiset kuvat koneellesi.</p></div><a class="paa" href="#tiedostot">Avaa tiedostot</a></div></section>`}
 <section class="osio" id="projekti"><div class="k tie"><div><h2>Projektista</h2><p class="ing">${h(P.kuvaus)}</p></div><dl>${P.tiedot.map(t=>`<div><dt>${h(t[0])}</dt><dd>${h(t[1])}</dd></div>`).join('')}<div><dt>Päivitetty</dt><dd>${pvm(U.pvm)}</dd></div></dl></div></section>`;
  let vk=U;const valitse=k=>{vk=k;const L=$('#lava'),i=K.indexOf(k),x=new Image();x.alt='';x.sizes='(max-width:640px) 150vw,1200px';x.srcset=ss(k.kansi);x.src=kuva(k.kansi,1200);x.onload=()=>{if(vk!==k)return;L.prepend(x);const vanhat=$$('img',L).slice(1);vanhat.forEach(o=>L.insertBefore(o,x));requestAnimationFrame(()=>requestAnimationFrame(()=>x.classList.add('on')));setTimeout(()=>vanhat.forEach(o=>o.remove()),650)};
   $('b',L).textContent='Viikko '+k.viikko;$('small',L).textContent=[k.vaihe,k.pvm&&pvm(k.pvm),K.length>14&&k.valmius+' %'].filter(Boolean).join(', ');L.href='#'+k.id;$('#led').disabled=i<=0;$('#lse').disabled=i>=K.length-1;
@@ -335,10 +335,10 @@ addEventListener('keydown',e=>{if(iso.open){if(e.key==='ArrowRight'){e.preventDe
 
 // ---- Näkymän vaihto
 let nyk;
-function reitti(){const id=location.hash.slice(1),k=D.kerrat.find(x=>x.id===id),tk=/^tiedostot(-|$)/.test(id)&&D.kerrat.length>0,vl=id==='viikot'&&D.kerrat.length>0,palataan=D.kerrat.some(x=>x.id===nyk),uusi=k||tk||vl?id:'koti';
+function reitti(){const id=location.hash.slice(1),k=D.kerrat.find(x=>x.id===id),tk=!JULK&&/^tiedostot(-|$)/.test(id)&&D.kerrat.length>0,vl=id==='viikot'&&D.kerrat.length>0,palataan=D.kerrat.some(x=>x.id===nyk),uusi=k||tk||vl?id:'koti';
  $('nav a[href="#ilmasta"]').parentElement.hidden=!on360();$('nav ul').hidden=!D.kerrat.length;if(uusi!==nyk){nyk=uusi;omat=[];$$('video').forEach(v=>{v.onerror=null;v.pause();v.removeAttribute('src');v.load()});panot.forEach(p=>{p.seis?.();p.tuhoa()});panot=[];tarkkailijat.forEach(o=>o.disconnect());tarkkailijat=[];if(iso.open)iso.close();k?viikko(k):tk?tiedostot(id.slice(10)):vl?viikot(palataan):koti();document.title=(k?'Viikko '+k.viikko+', ':tk?'Tiedostot, ':vl?'Viikot, ':'')+D.projekti.nimi;if(k||tk||vl||!id)scrollTo({top:vl&&palataan?vTila.y:0,behavior:'instant'})}
  if(!k&&id)document.getElementById(id)?.scrollIntoView(id==='koti'?{behavior:'instant'}:undefined)}
-document.querySelector('body>nav,nav').onclick=e=>{const a=e.target.closest('a');if(a&&a.hash===location.hash){e.preventDefault();document.getElementById(a.hash.slice(1))?.scrollIntoView()}else if(a&&nyk!=='koti'&&document.getElementById(a.hash.slice(1))){e.preventDefault();document.getElementById(a.hash.slice(1)).scrollIntoView()}};
+document.querySelector('body>nav,nav').onclick=e=>{const a=e.target.closest('a');if(a&&!a.hash)return;if(a&&a.hash===location.hash){e.preventDefault();document.getElementById(a.hash.slice(1))?.scrollIntoView()}else if(a&&nyk!=='koti'&&document.getElementById(a.hash.slice(1))){e.preventDefault();document.getElementById(a.hash.slice(1)).scrollIntoView()}};
 /*MALLI*/
 // Vain mallissa: keksitty kahden vuoden projekti, 70 kuvauskertaa, samat kuvat kiertävät.
 const viikkoNro=d=>{const t=new Date(d);t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return[Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7),t.getUTCFullYear()]};
@@ -352,7 +352,7 @@ function alkuvaihe(d){const kerrat=d.kerrat.slice(0,2).map((k,i)=>({...k,kuvat:k
 const MALLIT={kaksi:['Kokeile 70 kuvauskerran projektia',kaksiVuotta,'#viikot'],alku:['Kokeile projektin alkuvaihetta',alkuvaihe,'#koti']};let mal='';
 for(const id in MALLIT)$('#'+id).onclick=()=>{D0??=D;mal=mal===id?'':id;D=mal?MALLIT[id][1](D0):D0;for(const x in MALLIT)$('#'+x).textContent=x===mal?'Palaa tavalliseen malliin':MALLIT[x][0];nyk=null;const u=MALLIT[id][2];if(location.hash===u)reitti();else location.hash=u};
 /*/MALLI*/
-fetch(JUURI+'projekti.json',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{D=d;$('#pn').textContent=d.projekti.nimi;if(LATAUS)$('#ulos').hidden=false;reitti();addEventListener('hashchange',reitti)}).catch(e=>{console.error(e);$('#m').innerHTML='<div id="virhe"><h2>Projektia ei voitu avata.</h2><p class="ing" style="margin-inline:auto">Lataa sivu uudelleen.</p></div>'});
+fetch(JUURI+(JULK?'julkinen.json':'projekti.json'),{credentials:'same-origin'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(d=>{D=d;$('#pn').textContent=d.projekti.nimi;if(LATAUS&&!JULK)$('#ulos').hidden=false;if(JULK){const l=$('nav li a[href="#tiedostot"]');l.href='?kirjaudu';l.textContent='Kirjaudu';if(!d.kerrat.some(k=>k.drone360))$('nav li a[href="#ilmasta"]').parentElement.remove()}reitti();addEventListener('hashchange',reitti)}).catch(e=>{console.error(e);$('#m').innerHTML='<div id="virhe"><h2>Projektia ei voitu avata.</h2><p class="ing" style="margin-inline:auto">Lataa sivu uudelleen.</p></div>'});
 }
 </script>
 

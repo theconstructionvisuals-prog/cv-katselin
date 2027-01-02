@@ -40,6 +40,7 @@ type lahetetyt struct {
 var osoiteMuoto = regexp.MustCompile(`^u\d+-sub\d+\.your-storagebox\.de$`)
 var paivaPolussa = regexp.MustCompile(`20\d\d-\d\d-\d\d`)
 
+const JULKINENJSON = "katselu/julkinen.json"
 const AVAINNIPPU = "Construction Visuals Hetzner"
 
 func hetznerPolku() string             { return filepath.Join(tukikansio(), "hetzner.json") }
@@ -340,7 +341,7 @@ func lahtevat(juuri string, p *Projekti) (l []lahteva, tallella map[string]bool,
 			r, _ := filepath.Rel(siv, f)
 			r = filepath.ToSlash(r)
 			tallella[r] = true
-			if r == "katselu/projekti.json" {
+			if r == "katselu/projekti.json" || r == JULKINENJSON {
 				return nil
 			}
 			if pv := paivaPolussa.FindString(r); pv != "" {
@@ -529,6 +530,15 @@ syota:
 	tila("Avataan sivulle", .99)
 	if err = sitkeasti(c, odotus, func() error { return d.laheta(c, json, ala+"katselu/projekti.json", func(int64) {}) }); err != nil {
 		return err
+	}
+	// Julkinen osa viimeisenä. Jos sitä ei enää ole, se poistetaan alempana.
+	if tallella[JULKINENJSON] {
+		if err = sitkeasti(c, odotus, func() error {
+			return d.laheta(c, filepath.Join(juuri, "03_SIVUSTO", filepath.FromSlash(JULKINENJSON)), ala+JULKINENJSON, func(int64) {})
+		}); err != nil {
+			return err
+		}
+		led.Tied[JULKINENJSON] = "lähetetty"
 	}
 	// Omat aiemmin lähetetyt tiedostot, joita ei enää ole kansiossa 03_SIVUSTO, esimerkiksi vaihdettu kuva. Muihin ei kosketa.
 	var pois []string

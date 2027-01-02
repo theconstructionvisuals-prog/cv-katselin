@@ -13,6 +13,12 @@ return [
         'raisionlahti' => '',
     ],
 
+    // Projektit, joilla saa olla julkinen osa. Tyhjä = kaikki on salasanan takana.
+    // Lisää projekti vasta, kun tilaaja on antanut luvan. Näkyvät osat valitaan julkaisuohjelmassa.
+    'julkiset' => [
+        // 'raisionlahti',
+    ],
+
     // Asiakkaiden omat domainit. Vasemmalla domain ilman https- ja www-alkua, oikealla projektin tunnus.
     // Voi jäädä tyhjäksi. Domain pitää lisäksi liittää tähän sivustoon Hostingerissa.
     'domainit' => [

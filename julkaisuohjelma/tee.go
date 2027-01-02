@@ -668,6 +668,9 @@ func kirjoitaSivusto(juuri string, p *Projekti) error {
 			tiedot = append(tiedot, x)
 		}
 	}
+	if err := kirjoitaJulkinen(siv, p, pv, tiedot); err != nil {
+		return err
+	}
 	pr := map[string]any{"nimi": p.Nimi, "kuvaus": p.Kuvaus, "tiedot": tiedot}
 	if avaus != "" {
 		pr["avausvideo"] = avaus

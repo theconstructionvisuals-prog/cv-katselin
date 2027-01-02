@@ -25,7 +25,7 @@ import (
 //go:embed web
 var web embed.FS
 
-const VERSIO = "0.3"
+const VERSIO = "0.4"
 
 type kaynnissa struct {
 	Osoite, Avain, Versio string

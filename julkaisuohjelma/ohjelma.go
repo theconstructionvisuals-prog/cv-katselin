@@ -61,9 +61,10 @@ type Tiedot struct {
 type Kerta struct {
 	Tiedot
 	Piilo   bool              `json:"piilo"`
-	Kesken  bool              `json:"kesken"`  // versioiden teko alkoi mutta ei valmistunut
-	Valmis  string            `json:"valmis"`  // milloin sivuston versiot tehtiin
-	Sivulle map[string]any    `json:"sivulle"` // projekti.json: kerrat[]
+	Julki   bool              `json:"julkinen"` // kuvauskerta saa näkyä sivun julkisessa osassa
+	Kesken  bool              `json:"kesken"`   // versioiden teko alkoi mutta ei valmistunut
+	Valmis  string            `json:"valmis"`   // milloin sivuston versiot tehtiin
+	Sivulle map[string]any    `json:"sivulle"`  // projekti.json: kerrat[]
 	Lataus  []map[string]any  `json:"lataus"`
 	Avausv  string            `json:"avausv"`
 	Tehdyt  map[string]string `json:"tehdyt"` // tuotos -> lähteen tunniste, jottei samaa tehdä kahdesti
@@ -76,6 +77,7 @@ type Projekti struct {
 	Alkoi   string            `json:"alkoi"`
 	Vali    string            `json:"vali"`
 	Sisalto string            `json:"sisalto"`
+	Julki   map[string]bool   `json:"julkiset"` // osiot, jotka saavat näkyä ilman salasanaa: ilmakuvat, video, drone360
 	Kerrat  map[string]*Kerta `json:"kerrat"`
 }
 type asetus struct {
@@ -273,7 +275,7 @@ func tarkista(p string) []kansioTila {
 type pyynto struct {
 	Tapa, Pvm, Polku, Kansio, Nimi string
 	Osoite, Tunnus, Salasana       string
-	Piilo                          bool
+	Piilo, Julkinen                bool
 	Tiedot                         Tiedot
 	Projekti                       Projekti
 }
@@ -339,6 +341,7 @@ func (o *ohjelma) reitit() http.Handler {
 	post("/api/kansiot", lukittu(o.luoKansiot))
 	post("/api/tiedot", lukittu(o.tallennaTiedot))
 	post("/api/piilo", lukittu(o.piilota))
+	post("/api/julkinen", lukittu(o.julkista))
 	post("/api/tee", lukittu(o.aloita))
 	post("/api/laheta", lukittu(o.aloitaLahetys))
 	post("/api/yhdista", lukittu(o.yhdista))
@@ -518,6 +521,12 @@ func (o *ohjelma) muutaProjekti(q pyynto) (any, error) {
 		return nil, errors.New("Projektin nimi puuttuu.")
 	}
 	p.Kuvaus, p.Tilaaja, p.Alkoi, p.Vali, p.Sisalto = q.Projekti.Kuvaus, q.Projekti.Tilaaja, q.Projekti.Alkoi, q.Projekti.Vali, q.Projekti.Sisalto
+	p.Julki = map[string]bool{}
+	for _, x := range JULKISET {
+		if q.Projekti.Julki[x] {
+			p.Julki[x] = true
+		}
+	}
 	if err = tallennaJson(tiedostoPolku(j), p); err == nil {
 		err = kirjoitaSivusto(j, p)
 	}
@@ -662,7 +671,11 @@ func (o *ohjelma) esikatselu(w http.ResponseWriter, r *http.Request) {
 	if s == "" {
 		b, _ := web.ReadFile("web/sivu/sivu.html")
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write([]byte(strings.Replace(string(b), "<title>Projektisivun malli</title>", "<title>Esikatselu</title><script>window.PROJEKTI_JUURI='/esikatselu/a/katselu/'</script>", 1)))
+		j := ""
+		if r.URL.Query().Has("julkinen") {
+			j = ";window.PROJEKTI_JULKINEN=true"
+		}
+		w.Write([]byte(strings.Replace(string(b), "<title>Projektisivun malli</title>", "<title>Esikatselu</title><script>window.PROJEKTI_JUURI='/esikatselu/a/katselu/'"+j+"</script>", 1)))
 		return
 	}
 	http.ServeFileFS(w, r, web, "web/sivu/"+s)

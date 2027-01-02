@@ -11,7 +11,7 @@ const VAARIA_PROJEKTI = 200;    // ja yhteensä yhteen projektiin
 const TUNNUS = '/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/D';
 // Vain nämä tiedostot voi hakea. Kaikki muu on kiinni.
 // katselu/ = sivuston omat kevyet versiot, aineisto/ = asiakkaan ladattavat tiedostot.
-const KATSELU = '~^katselu/(?:projekti\.json|(?:kuvat|pano|sisa|pohjat|video)/[A-Za-z0-9_-]+\.(?:jpg|png|svg|mp4)|tiilet/[0-9-]{10}/(?:esi\.jpg|\d/[bdflru]/\d{1,3}/\d{1,3}\.jpg))$~D';
+const KATSELU = '~^katselu/(?:projekti\.json|julkinen\.json|(?:kuvat|pano|sisa|pohjat|video)/[A-Za-z0-9_-]+\.(?:jpg|png|svg|mp4)|tiilet/[0-9-]{10}/(?:esi\.jpg|\d/[bdflru]/\d{1,3}/\d{1,3}\.jpg))$~D';
 const AINEISTO = '~^aineisto(?:/[\p{L}\p{N}][\p{L}\p{N} ._()-]{0,120}){1,5}\.(?:jpe?g|png|svg|pdf|mp4|mov|glb|obj|zip)$~Diu';
 const TYYPIT = ['json' => 'application/json; charset=utf-8', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'svg' => 'image/svg+xml', 'mp4' => 'video/mp4', 'mov' => 'video/quicktime', 'pdf' => 'application/pdf'];
 const PALA = 4194304;           // video annetaan enintään 4 Mt:n paloina, jotta Hetznerin yhteydet vapautuvat nopeasti
@@ -76,8 +76,10 @@ $projektit = array_map(fn($s) => trim($s), $a['projektit']);
 $isanta = preg_replace('/:\d+$/D', '', strtolower((string)($_SERVER['HTTP_HOST'] ?? '')));
 $paljas = str_starts_with($isanta, 'www.') ? substr($isanta, 4) : $isanta;
 $oma = $domainit[$paljas] ?? null;   // projekti, jos sivu avattiin asiakkaan omalla domainilla
-$kysely = ($_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . $_SERVER['QUERY_STRING'] : '';
+$kysely = ($_SERVER['QUERY_STRING'] ?? '') !== '' && !isset($_GET['kirjaudu']) ? '?' . $_SERVER['QUERY_STRING'] : '';
 if ($oma !== null && $isanta !== $paljas) { header('Location: https://' . $paljas . $juuri . $kysely, true, 302); exit; }
+
+if (isset($a['julkiset']) && !is_array($a['julkiset'])) sivu('Sivu ei ole vielä valmis', '<h1>Sivu ei ole vielä valmis</h1><p>Kohta julkiset on väärässä muodossa.</p>', 503);
 
 // ---- Kirjautumisen muistaminen: allekirjoitettu eväste, joka lakkaa toimimasta kun salasana vaihtuu
 function sinetti(string $t, int $loppuu): string {
@@ -96,6 +98,34 @@ function evaste(string $t, string $arvo, int $loppuu): void {
     setcookie('cv_' . $t, $arvo, ['expires' => $loppuu, 'path' => $juuri, 'secure' => !$kehitys, 'httponly' => true, 'samesite' => 'Lax']);
 }
 
+// ---- Julkinen osa. Auki vain, jos projekti on asetuksissa kohdassa 'julkiset' JA julkaisuohjelma on lähettänyt tiedoston julkinen.json.
+// Tiedostossa on luettelo niistä kuvista ja videoista, jotka saa nähdä ilman salasanaa. Epäselvässä tilanteessa kaikki on kiinni.
+const JULKINEN = '~^katselu/(?:(?:kuvat|video)/[A-Za-z0-9_-]+\.(?:jpg|mp4)|tiilet/[0-9-]{10}/(?:esi\.jpg|\d/[bdflru]/\d{1,3}/\d{1,3}\.jpg))$~D';
+function julkinen(string $t): ?array {
+    global $a, $projektit;
+    static $muisti = [];
+    if (array_key_exists($t, $muisti)) return $muisti[$t];
+    $muisti[$t] = null;
+    if (!isset($projektit[$t]) || !is_array($a['julkiset'] ?? null) || !in_array($t, $a['julkiset'], true)) return null;
+    $v = __DIR__ . '/tila/julkinen-' . $t . '.json';
+    $s = @filemtime($v) > time() - 60 ? (string)@file_get_contents($v) : null;
+    if ($s === null) {
+        $s = '';
+        [$tila, $ok] = hae($t, 'katselu/julkinen.json', [], fn() => true, function (string $o) use (&$s) { $s .= $o; return strlen($s) < 4000000; });
+        if (!$ok || $tila !== 200) $s = '';
+        $u = $v . '.' . bin2hex(random_bytes(4));
+        if (@file_put_contents($u, $s) !== false) @rename($u, $v);
+    }
+    $d = json_decode($s, true);
+    if (!is_array($d) || !is_array($d['julkiset'] ?? null) || empty($d['kerrat'])) return null;
+    return $muisti[$t] = ['json' => $s, 'luettelo' => array_fill_keys(array_filter($d['julkiset'], 'is_string'), true)];
+}
+function saaNahda(string $t, string $tiedosto): bool {
+    if (!preg_match(JULKINEN, $tiedosto) || !($j = julkinen($t))) return false;
+    $f = substr($tiedosto, strlen('katselu/'));
+    return isset($j['luettelo'][str_starts_with($f, 'tiilet/') ? substr($f, 0, 17) : $f]);
+}
+
 // ---- Projektin tiedosto: /a/<projekti>/<polku>
 if (preg_match('~^a/([^/]+)/(.+)$~Ds', $polku, $m)) {
     [, $t, $tiedosto] = $m;
@@ -107,7 +137,13 @@ if (preg_match('~^a/([^/]+)/(.+)$~Ds', $polku, $m)) {
         zippaa($t, $_POST['tiedostot'] ?? null);
     }
     if (!in_array($tapa, ['GET', 'HEAD'], true)) lyhyt(405);
-    if (!kirjautunut($t)) lyhyt(401);
+    if ($tiedosto === 'katselu/julkinen.json') {
+        if (!($j = julkinen($t))) lyhyt(kirjautunut($t) ? 404 : 401);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-cache');
+        exit($tapa === 'HEAD' ? '' : $j['json']);
+    }
+    if (!kirjautunut($t) && !saaNahda($t, $tiedosto)) lyhyt(401);
     if (!preg_match(KATSELU, $tiedosto) && !preg_match(AINEISTO, $tiedosto)) lyhyt(404);
     valita($t, $tiedosto);
 }
@@ -266,13 +302,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         exit;
     }
 }
-if (!kirjautunut($t)) sivu('Kirjaudu', '<h1>Kirjaudu kohteeseen</h1><p>Kohde näkyy vain niille, joilla on salasana.</p><form method="post"><label for="s">Salasana</label><input id="s" name="salasana" type="password" autocomplete="current-password" required autofocus' . ($virhe ? ' aria-describedby="v" aria-invalid="true"' : '') . '><button>Avaa kohde</button>' . ($virhe ? '<p class="virhe" id="v" role="alert">' . h($virhe) . '</p>' : '') . '</form>', http_response_code() ?: 200);
+$julkisena = !kirjautunut($t) && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' && !isset($_GET['kirjaudu']) && julkinen($t) !== null;
+if (!kirjautunut($t) && !$julkisena) sivu('Kirjaudu', '<h1>Kirjaudu kohteeseen</h1><p>Kohde näkyy vain niille, joilla on salasana.</p><form method="post"><label for="s">Salasana</label><input id="s" name="salasana" type="password" autocomplete="current-password" required autofocus' . ($virhe ? ' aria-describedby="v" aria-invalid="true"' : '') . '><button>Avaa kohde</button>' . ($virhe ? '<p class="virhe" id="v" role="alert">' . h($virhe) . '</p>' : '') . '</form>' . (julkinen($t) ? '<p style="margin-top:22px"><a href="' . h($juuri . ($oma === null ? $t . '/' : '')) . '" style="color:#ffb48a">Katso julkinen sivu</a></p>' : ''), http_response_code() ?: 200);
 
 // ---- Projektisivu
 header('Content-Type: text/html; charset=utf-8');
 header("Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 $js = fn(string $x) => json_encode($x, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
-$omat = '<link rel="icon" href="' . h($juuri) . 'kuvake.png"><script>window.PROJEKTI_JUURI=' . $js($juuri . 'a/' . $t . '/katselu/') . ';window.PROJEKTI_LATAUS=' . $js($juuri . 'a/' . $t . '/') . '</script>';
+$omat = '<link rel="icon" href="' . h($juuri) . 'kuvake.png"><script>window.PROJEKTI_JUURI=' . $js($juuri . 'a/' . $t . '/katselu/') . ';window.PROJEKTI_LATAUS=' . $js($juuri . 'a/' . $t . '/') . ($julkisena ? ';window.PROJEKTI_JULKINEN=true' : '') . '</script>';
 echo strtr((string)file_get_contents(__DIR__ . '/sivu.html'), [
     '<title>Projektisivun malli</title>' => '<title>Construction Visuals</title>' . $omat,
     'src="logo.png"' => 'src="' . h($juuri) . 'logo.png"',
