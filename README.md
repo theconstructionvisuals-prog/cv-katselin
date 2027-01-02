@@ -37,6 +37,7 @@ Construction Visualsin yhteinen kohdekatselin. Yksi koodi kaikille projekteille.
 - `projekti.json` / `tiedostot`: jokaisella tiedostolla `lataus` (polku), `koko` ja `crc`. Zip-paketti kootaan niistä lennossa.
 - `sisatilat.kerrokset`: rakennuksen kerros tai asemakartta. Asemakartalla on `"tyyppi":"ulko"`, ja sen pisteet nimetään `u-p01`. Painikkeen nimi on Sisältä, Pihalta tai Kartalta sen mukaan, mistä on kuvia.
 - Videot annetaan enintään 4 Mt:n paloina, jotta Storage Boxin yhteydet (enintään 10) vapautuvat nopeasti.
+- Asiakkaan oma domain: `asetukset.php` / `domainit` yhdistää domainin projektiin. Projekti aukeaa domainin juuresta, eikä muita projekteja voi avata sen kautta. Ilman riviä sivu toimii osoitteessa `/<tunnus>/`.
 - Asetukset täytetään vasta palvelimella tiedostoon `asetukset.php`. Täytettyä tiedostoa ei koskaan viedä tähän repoon.
 - Fontti Archivo: SIL Open Font License, `archivo-LICENSE.txt`
 

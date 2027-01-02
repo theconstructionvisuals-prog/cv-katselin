@@ -12,4 +12,10 @@ return [
     'projektit' => [
         'raisionlahti' => '',
     ],
+
+    // Asiakkaiden omat domainit. Vasemmalla domain ilman https- ja www-alkua, oikealla projektin tunnus.
+    // Voi jäädä tyhjäksi. Domain pitää lisäksi liittää tähän sivustoon Hostingerissa.
+    'domainit' => [
+        // 'esimerkkikoulu.fi' => 'raisionlahti',
+    ],
 ];

@@ -60,9 +60,24 @@ else foreach ($a['projektit'] as $t => $s) {
     if (!preg_match(TUNNUS, (string)$t) || $t === 'a') $vika = 'Projektin tunnus on väärässä muodossa. Käytä pieniä kirjaimia, numeroita ja tavuviivaa.';
     elseif (!is_string($s) || mb_strlen(trim($s)) < 12) $vika = 'Projektin salasana puuttuu tai on alle 12 merkkiä.';
 }
+// Asiakkaan oma domain avaa suoraan hänen projektinsa: 'domainit' => ['osoite.fi' => 'projektin tunnus']
+$domainit = [];
+if ($vika === '' && isset($a['domainit'])) {
+    if (!is_array($a['domainit'])) $vika = 'Kohta domainit on väärässä muodossa.';
+    else foreach ($a['domainit'] as $d => $t) {
+        if (!is_string($d) || !preg_match('/^(?!www\.)[a-z0-9-]+(\.[a-z0-9-]+)+$/D', $d)) $vika = 'Domain on väärässä muodossa. Kirjoita se pienillä kirjaimilla ilman https- ja www-alkua.';
+        elseif (!is_string($t) || !isset($a['projektit'][$t])) $vika = 'Domainille merkittyä projektia ei ole projektien luettelossa.';
+        else $domainit[$d] = $t;
+    }
+}
 if ($vika !== '') sivu('Sivu ei ole vielä valmis', '<h1>Sivu ei ole vielä valmis</h1><p>' . h($vika) . '</p>', 503);
 if (!$https) sivu('Suojattu yhteys puuttuu', '<h1>Suojattu yhteys puuttuu</h1><p>Avaa sivu https-alkuisella osoitteella.</p>', 403);
 $projektit = array_map(fn($s) => trim($s), $a['projektit']);
+$isanta = preg_replace('/:\d+$/D', '', strtolower((string)($_SERVER['HTTP_HOST'] ?? '')));
+$paljas = str_starts_with($isanta, 'www.') ? substr($isanta, 4) : $isanta;
+$oma = $domainit[$paljas] ?? null;   // projekti, jos sivu avattiin asiakkaan omalla domainilla
+$kysely = ($_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . $_SERVER['QUERY_STRING'] : '';
+if ($oma !== null && $isanta !== $paljas) { header('Location: https://' . $paljas . $juuri . $kysely, true, 302); exit; }
 
 // ---- Kirjautumisen muistaminen: allekirjoitettu eväste, joka lakkaa toimimasta kun salasana vaihtuu
 function sinetti(string $t, int $loppuu): string {
@@ -84,6 +99,7 @@ function evaste(string $t, string $arvo, int $loppuu): void {
 // ---- Projektin tiedosto: /a/<projekti>/<polku>
 if (preg_match('~^a/([^/]+)/(.+)$~Ds', $polku, $m)) {
     [, $t, $tiedosto] = $m;
+    if ($oma !== null && $t !== $oma) lyhyt(404);
     $tapa = $_SERVER['REQUEST_METHOD'] ?? '';
     if ($tiedosto === 'zip') {
         if ($tapa !== 'POST') lyhyt(405);
@@ -207,16 +223,20 @@ function zippaa(string $t, mixed $pyynto): never {
 
 // ---- Etusivu ei paljasta projekteja
 $t = rtrim($polku, '/');
-if ($t === '' || $t === 'index.php') sivu('Projektisivut', '<h1>Projektisivut</h1><p>Avaa kohteesi sillä osoitteella, jonka sait Construction Visualsilta.</p>');
+if ($oma !== null) {
+    if ($t === $oma) { header('Location: ' . $juuri . $kysely, true, 302); exit; }
+    if ($t !== '' && $t !== 'index.php') sivu('Sivua ei löytynyt', '<h1>Sivua ei löytynyt</h1><p>Tarkista osoite.</p>', 404);
+    $t = $oma;
+} elseif ($t === '' || $t === 'index.php') sivu('Projektisivut', '<h1>Projektisivut</h1><p>Avaa kohteesi sillä osoitteella, jonka sait Construction Visualsilta.</p>');
 if (!preg_match(TUNNUS, $t)) sivu('Sivua ei löytynyt', '<h1>Sivua ei löytynyt</h1><p>Tarkista osoite.</p>', 404);
-if ($polku === $t) { header('Location: ' . $juuri . $t . '/' . (($_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . $_SERVER['QUERY_STRING'] : ''), true, 301); exit; }
+if ($oma === null && $polku === $t) { header('Location: ' . $juuri . $t . '/' . (($_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . $_SERVER['QUERY_STRING'] : ''), true, 301); exit; }
 
 // ---- Kirjautuminen. Tuntematon projekti näyttää samalta kuin väärä salasana.
 $virhe = '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (isset($_POST['ulos'])) {
         evaste($t, '', 1);
-        header('Location: ./', true, 303);
+        header('Location: ' . $juuri . ($oma === null ? $t . '/' : ''), true, 303);
         exit;
     }
     $f = @fopen(__DIR__ . '/tila/yritykset.json', 'c+');
@@ -242,7 +262,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($oikein) {
         $loppuu = time() + VOIMASSA;
         evaste($t, $loppuu . '.' . sinetti($t, $loppuu), $loppuu);
-        header('Location: ' . $_SERVER['REQUEST_URI'], true, 303);
+        header('Location: ' . $juuri . ($oma === null ? $t . '/' : '') . $kysely, true, 303);
         exit;
     }
 }
