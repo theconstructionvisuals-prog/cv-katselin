@@ -8,7 +8,7 @@ if(K.length&&!matchMedia('(prefers-reduced-motion:reduce)').matches){let n=0;ajo
 // neljä dokumentointitapaa
 const T=$$('.tavat input'),tu=$('.tulos'),piilo=$('#f-tavat');
 const tavat=()=>{const v=T.filter(t=>t.checked).map(t=>t.value),n=v.length;if(piilo)piilo.value=v.join(', ');if(!tu)return;
- tu.innerHTML=n<4?`Valittuna <b>${n}/4</b>. Voit valita vielä ${4-n}.`:n===4?'Valittuna <b>4/4</b>. Nämä sisältyvät kuukausihintaan.':`Neljä sisältyy hintaan, ja lisäksi valittuna on <b>${n-4} ${n===5?'lisätapa':'lisätapaa'}</b>. Lisätavan hinta on 120 € + alv kuvauskerralta, pientaloissa 100 € sis. alv.`};
+ tu.innerHTML=n<4?`Valittuna <b>${n}/4</b>. Voit valita vielä ${4-n}.`:n===4?'Valittuna <b>4/4</b>. Nämä sisältyvät kuukausihintaan. Pientaloissa neljäs on lisätapa, 100 € sis. alv kuvauskerralta.':`Neljä sisältyy hintaan, ja lisäksi valittuna on <b>${n-4} ${n===5?'lisätapa':'lisätapaa'}</b>. Lisätavan hinta on 120 € + alv kuvauskerralta. Pientaloissa hintaan sisältyy kolme, ja lisätapa maksaa 100 € sis. alv.`};
 T.forEach(t=>t.onchange=tavat);if(T.length)tavat();
 // 360-näyte
 const P=$('.pano');if(P){let kats,tasainen=false,nak={};const B=$$('.hetket button');

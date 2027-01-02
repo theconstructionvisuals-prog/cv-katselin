@@ -30,7 +30,7 @@ etu=f'''
 <div class="napit"><a class="nappi" href="#yhteys">Pyydä tarjous</a><a class="nappi ohut" href="#esimerkki">Katso esimerkki</a></div></div>
 <div class="vaiheet"><div class="k"><small>Havainnekuva, keksitty kohde</small><div class="r" role="group" aria-label="Hankkeen vaihe">{''.join(f'<button type="button" aria-pressed="{"true" if i==0 else "false"}">{v}</button>' for i,v in enumerate(V))}</div></div></div></section>
 
-<section class="osio" id="palvelu"><div class="k kaksi"><div><h2>Neljä tapaa nähdä työmaa, joka kerta.</h2><p class="ing h" style="margin-top:22px">Jokaisella kuvauskerralla valitaan neljä dokumentointitapaa hankkeen vaiheen mukaan. Maatöissä painottuvat ilmakuvat, sisävalmistuksessa 360-kuvat ja videot.</p><p class="ing" style="margin-top:16px">Kokeile, mitkä neljä sopisivat hankkeeseesi.</p></div>
+<section class="osio" id="palvelu"><div class="k kaksi"><div><h2>Neljä tapaa nähdä työmaa, joka kerta.</h2><p class="ing h" style="margin-top:22px">Jokaisella kuvauskerralla valitaan neljä dokumentointitapaa hankkeen vaiheen mukaan. Maatöissä painottuvat ilmakuvat, sisävalmistuksessa 360-kuvat ja videot.</p><p class="ing" style="margin-top:16px">Kokeile, mitkä neljä sopisivat hankkeeseesi. Pientaloissa tapoja on kolme.</p></div>
 <div><div class="tavat" role="group" aria-label="Dokumentointitavat">{''.join(f'<label><input type="checkbox" value="{a}"{" checked" if c else ""}><b>{a}</b><span>{b}</span></label>' for a,b,c in TAVAT)}</div><p class="tulos" aria-live="polite">Neljä tapaa sisältyy kuukausihintaan.</p></div></div></section>
 
 <section class="osio pap" id="esimerkki"><div class="k"><div class="kaksi" style="align-items:end;margin-bottom:clamp(32px,4vw,56px)"><h2>Sama paikka, eri hetki.</h2><p class="ing h">Kuvaamme samoista pisteistä joka kerta. Käännä kuvaa ja vaihda hetkeä: katselusuunta pysyy, joten muutoksen näkee heti.</p></div></div>
@@ -44,8 +44,8 @@ etu=f'''
 
 <section class="osio"><div class="k kaksi"><h2>Helppo katsoa, hyvin suojattu.</h2><div><ul class="lista"><li><h3>Ei asennettavaa</h3><p class="h">Sivu aukeaa selaimessa, myös lukituilla työkoneilla.</p></li><li><h3>Suojattu salasanalla</h3><p class="h">Tilaaja päättää, avataanko osa sivusta julkiseksi.</p></li><li><h3>Ihmiset ja naapurit huomioidaan</h3><p class="h">Sumennamme tunnistettavat ihmiset ja rekisterikilvet ennen julkaisua.</p></li></ul><p class="huom" style="margin-top:32px">Palvelu on visuaalista dokumentointia. Se täydentää työmaan valvontaa mutta ei korvaa sitä eikä sisällä mittauksia tai teknisiä tarkastuksia.</p></div></div></section>
 
-<section class="osio pap"><div class="k kaksi"><div><h2>Selkeä kuukausihinta.</h2><p class="ing h" style="margin:22px 0 28px">Neljä dokumentointitapaa, käsittely ja oma projektisivusto samaan hintaan.</p><a class="nappi ohut" href="/hinnoittelu">Katso kaikki hinnat</a></div>
-<table><thead><tr><th scope="col">Kerran kuussa</th><th scope="col">Hinta</th></tr></thead><tbody><tr><td>Laajat ja julkiset hankkeet</td><td class="e"><small>alkaen</small> 590 €/kk<br><small>alv 0 %</small></td></tr><tr><td>Pientalot</td><td class="e">450 €/kk<br><small>sis. alv</small></td></tr></tbody></table></div></section>
+<section class="osio pap"><div class="k kaksi"><div><h2>Selkeä kuukausihinta.</h2><p class="ing h" style="margin:22px 0 28px">Dokumentointitavat, käsittely ja oma projektisivusto samaan hintaan.</p><a class="nappi ohut" href="/hinnoittelu">Katso kaikki hinnat</a></div>
+<table><thead><tr><th scope="col">Kerran kuussa</th><th scope="col">Hinta</th></tr></thead><tbody><tr><td>Laajat ja julkiset hankkeet</td><td class="e"><small>alkaen</small> 590 €/kk<br><small>alv 0 % (740,45 € sis. alv)</small></td></tr><tr><td>Pientalot</td><td class="e">390 €/kk<br><small>sis. alv</small></td></tr></tbody></table></div></section>
 
 <section class="osio" id="yhteys"><div class="k kaksi"><div><h2>Kerro hankkeestasi.</h2><p class="ing h" style="margin-top:22px">Ehdotamme sopivaa kuvausrytmiä ja teemme tarjouksen.</p><div class="yht"><a href="mailto:info@constructionvisuals.fi">info@constructionvisuals.fi</a><a href="tel:+358409526036">+358 40 9526036</a></div></div>
 <form action="/laheta.php" method="post"><div><label for="f-nimi">Nimi</label><input id="f-nimi" name="nimi" required maxlength="100" autocomplete="name"></div><div><label for="f-sp">Sähköposti</label><input id="f-sp" name="sahkoposti" type="email" required maxlength="150" autocomplete="email"></div>
@@ -56,14 +56,14 @@ etu=f'''
 sivu('index','Construction Visuals | Rakennushankkeen visuaalinen dokumentointi','Kuvaamme rakennushankkeen säännöllisesti ja kokoamme ilmakuvat, videot, 360-kuvat ja 3D-mallit yhdelle selkeälle sivulle.',etu,True)
 
 def taulu(o,r):return f'<table><thead><tr><th scope="col">Kuvausrytmi</th><th scope="col">{o}</th></tr></thead><tbody>'+''.join(f'<tr><td>{a}</td><td class="e">{b}</td></tr>' for a,b in r)+'</tbody></table>'
-al=lambda x:f'<small>alkaen</small> {x} €/kk'
-hin=f'''<section class="pap sivu"><div class="k"><h1>Hinnat</h1><p class="ing h">Kuukausihinta riippuu siitä, kuinka usein kuvaamme. Neljä dokumentointitapaa sisältyy jokaiseen kuvauskertaan.</p></div></section>
-<section class="osio"><div class="k kaksi" style="row-gap:88px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"><div><h2 style="font-size:clamp(28px,2.7vw,40px);margin-bottom:22px">Julkiset hankkeet, rakennusliikkeet ja laajat kohteet</h2>{taulu('Hinta, alv 0 %',[('Kerran kuussa',al('590')),('Kahden viikon välein',al('890')),('Viikoittain',al('1&nbsp;490'))])}<p class="h" style="margin:18px 0 26px">Hintoihin lisätään arvonlisävero 25,5 %. Lopullinen hinta riippuu kohteen koosta ja kuvausalueesta.</p><a class="nappi" href="/#yhteys">Pyydä tarjous</a></div>
-<div><h2 style="font-size:clamp(28px,2.7vw,40px);margin-bottom:22px">Pientalot</h2>{taulu('Hinta, sis. alv 25,5 %',[('Kerran kuussa','450 €/kk'),('Kahden viikon välein','790 €/kk'),('Viikoittain','1&nbsp;350 €/kk')])}<p class="h" style="margin:18px 0 26px">Rakennat omaa kotia? Saat talteen myös sen, mikä jää seinien sisään.</p><a class="nappi" href="/?kohde=pientalo#yhteys">Kysy pientalosta</a></div></div></section>
-<section class="osio pap"><div class="k kaksi"><h2>Hintaan sisältyy</h2><ul class="lista"><li>Neljä dokumentointitapaa jokaisella kuvauskerralla</li><li>Aineiston käsittely ja sumennukset</li><li>Salasanalla suojattu projektisivusto ja oma domain</li><li>Tallennustila ja tiedostojen lataus</li></ul></div></section>
+al=lambda x,v:f'<small>alkaen</small> {x} €/kk<br><small>{v} € sis. alv</small>'
+hin=f'''<section class="pap sivu"><div class="k"><h1>Hinnat</h1><p class="ing h">Kuukausihinta riippuu siitä, kuinka usein kuvaamme. Jokaiseen kuvauskertaan sisältyy neljä dokumentointitapaa, pientaloissa kolme.</p></div></section>
+<section class="osio"><div class="k kaksi" style="row-gap:88px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))"><div><h2 style="font-size:clamp(28px,2.7vw,40px);margin-bottom:22px">Julkiset hankkeet, rakennusliikkeet ja laajat kohteet</h2>{taulu('Hinta, alv 0 %',[('Kerran kuussa',al('590','740,45')),('Kahden viikon välein',al('890','1&nbsp;116,95')),('Viikoittain',al('1&nbsp;490','1&nbsp;869,95'))])}<p class="h" style="margin:18px 0 26px">Arvonlisävero on 25,5 %. Lopullinen hinta riippuu kohteen koosta ja kuvausalueesta.</p><a class="nappi" href="/#yhteys">Pyydä tarjous</a></div>
+<div><h2 style="font-size:clamp(28px,2.7vw,40px);margin-bottom:22px">Pientalot</h2>{taulu('Hinta, sis. alv 25,5 %',[('Kerran kuussa','390 €/kk'),('Kahden viikon välein','690 €/kk'),('Viikoittain','1&nbsp;190 €/kk')])}<p class="h" style="margin:18px 0 26px">Rakennat omaa kotia? Saat talteen myös sen, mikä jää seinien sisään.</p><a class="nappi" href="/?kohde=pientalo#yhteys">Kysy pientalosta</a></div></div></section>
+<section class="osio pap"><div class="k kaksi"><h2>Hintaan sisältyy</h2><ul class="lista"><li>Neljä dokumentointitapaa jokaisella kuvauskerralla, pientaloissa kolme</li><li>Aineiston käsittely ja sumennukset</li><li>Salasanalla suojattu projektisivusto ja oma domain</li><li>Tallennustila ja tiedostojen lataus</li></ul></div></section>
 <section class="osio"><div class="k kaksi"><h2>Lisäpalvelut</h2><ul class="lista hin"><li><span>Ylimääräinen dokumentointitapa kuvauskerralla</span><span>120 € + alv<br>pientalot 100 € sis. alv</span></li><li><span>Ylimääräinen kuvauskerta</span><span>sovitaan</span></li><li><span>Julkinen hankesivu yleisölle</span><span>sovitaan</span></li><li><span>Projektisivuston ylläpito sopimuksen jälkeen</span><span>59 €/kk + alv</span></li></ul></div></section>
 <section class="osio pap"><div class="k kaksi"><h2>Ehdot lyhyesti</h2><div><ul class="lista"><li>Sopimus on voimassa vähintään kolme kuukautta. Sen jälkeen irtisanomisaika on yksi kuukausi.</li><li>Pientaloissa matkakulut sisältyvät 30 kilometriin asti Naantalista, ylittävä osa 0,53 €/km. Laajoissa hankkeissa ne sovitaan kohteen mukaan.</li><li>Sivu pysyy auki 30 päivää sopimuksen päättymisestä, jotta ehdit ladata aineiston.</li></ul><p style="margin-top:24px"><a href="/sopimusehdot">Lue sopimusehdot</a></p></div></div></section>'''
-sivu('hinnoittelu','Hinnat | Construction Visuals','Rakennushankkeen visuaalinen dokumentointi kuukausihinnalla. Laajat hankkeet alkaen 590 €/kk alv 0 %, pientalot 450 €/kk sis. alv.',hin)
+sivu('hinnoittelu','Hinnat | Construction Visuals','Rakennushankkeen visuaalinen dokumentointi kuukausihinnalla. Laajat hankkeet alkaen 590 €/kk alv 0 %, pientalot 390 €/kk sis. alv.',hin)
 
 def teksti(l):
     u='';li=[]
@@ -81,7 +81,7 @@ asia('sopimusehdot','Sopimusehdot','Construction Visualsin dokumentointipalvelun
 Palveluntarjoaja on Sunnyrocks (Construction Visuals -palvelu), Y-tunnus 1475983-5. Tilaaja, yhteyshenkilö ja kohde kirjataan sopimukseen. Kuvausalue ja käytännön järjestelyt sovitaan ennen ensimmäistä kuvauskertaa.
 # 2. Palvelun sisältö
 Palveluntarjoaja dokumentoi rakennushankkeen visuaalisesti ja julkaisee aineiston projektisivustolla. Kuvausrytmi ja hinta ovat palveluliitteessä.
-Jokaisella kuvauskerralla valitaan neljä (4) dokumentointitapaa seuraavista:
+Jokaisella kuvauskerralla valitaan neljä (4) dokumentointitapaa, pientaloissa kolme (3), seuraavista:
 - Ilmakuvat
 - Dronevideo
 - 360°-kuvat
@@ -90,9 +90,9 @@ Jokaisella kuvauskerralla valitaan neljä (4) dokumentointitapaa seuraavista:
 - 3D-malli
 - Sisä- ja ulkokuvat maasta
 Tavat valitaan hankkeen vaiheen ja Tilaajan tarpeiden mukaan, ja ne voivat vaihtua kerrasta toiseen. Jos Tilaaja ei esitä toiveita, Palveluntarjoaja valitsee tavat.
-Neljä tapaa tarkoittaa neljää valittua dokumentointitapaa, ei neljää erillistä täysimittaista tuotantoa. 3D-malli vaatii soveltuvan kuva-aineiston ja voi muodostua useamman kuvauskerran aineistosta.
+Määrä tarkoittaa valittuja dokumentointitapoja, ei yhtä monta erillistä täysimittaista tuotantoa. 3D-malli vaatii soveltuvan kuva-aineiston ja voi muodostua useamman kuvauskerran aineistosta.
 # 3. Lisätavat ja lisäkuvaukset
-Neljän tavan lisäksi tilatuista dokumentointitavoista veloitetaan lisäkorvaus, jonka hinta on palveluliitteessä. Lisäkorvaus on tapaa ja kuvauskertaa kohti.
+Sisältyvien tapojen lisäksi tilatuista dokumentointitavoista veloitetaan lisäkorvaus, jonka hinta on palveluliitteessä. Lisäkorvaus on tapaa ja kuvauskertaa kohti.
 Lisätavoista ja ylimääräisistä kuvauskerroista sovitaan kirjallisesti etukäteen. Sähköposti riittää. Ilman sopimista lisäkorvausta ei veloiteta.
 # 4. Mitä palvelu ei ole
 Palvelu on visuaalista dokumentointia. Se ei ole työmaavalvontaa, laadunvarmistusta eikä rakennustekninen tarkastus, eikä se korvaa työmaan virallista dokumentointia. 3D-malli on visuaalinen esitys, ei mittausaineisto eikä BIM-malli.
@@ -101,7 +101,7 @@ Hankkeelle tehdään omalla selaimella toimiva projektisivusto, jolta aineisto o
 Osa sivustosta voidaan avata julkiseksi vain Tilaajan kirjallisella luvalla. Sisätilojen kuvia, pohjakuvia ja ladattavia tiedostoja ei julkaista julkisessa osassa.
 Projektisivusto, tallennustila ja tavanomainen tekninen ylläpito sisältyvät kuukausihintaan.
 # 6. Hinta ja laskutus
-Kuukausihinta sisältää sovitut kuvauskerrat, neljä dokumentointitapaa kerralla, aineiston käsittelyn ja projektisivuston. Matkakulut ovat palveluliitteessä.
+Kuukausihinta sisältää sovitut kuvauskerrat, kohdan 2 mukaiset dokumentointitavat, aineiston käsittelyn ja projektisivuston. Matkakulut ovat palveluliitteessä.
 Palvelu laskutetaan kuukausittain jälkikäteen. Maksuehto on 14 päivää netto, ja viivästyskorko on korkolain mukainen.
 Hintaa voidaan tarkistaa vähimmäisajan jälkeen ilmoittamalla siitä kirjallisesti kaksi kuukautta etukäteen. Tilaaja voi irtisanoa sopimuksen ennen muutoksen voimaantuloa.
 # 7. Kesto ja irtisanominen
